@@ -1,0 +1,31 @@
+# Служебные файлы проекта (не публикуются)
+PLAN.md
+START.md
+DECISIONS.md
+tasks.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+*.egg-info/
+
+# База данных и пользовательские данные
+data/
+*.db
+*.sqlite3
+
+# Секреты и окружение
+.env
+.env.*
+secrets/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
