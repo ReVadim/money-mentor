@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">{{ t("settings.title") }}</h1>
+
+    {% if saved %}
+    <p class="ok-note">{{ t("settings.saved") }}</p>
+    {% endif %}
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <h2 class="section-title">{{ t("settings.profile") }}</h2>
+    <form method="post" action="/settings" class="settings-form">
+        <label for="weeks">{{ t("settings.forecast_weeks") }}</label>
+        <select id="weeks" name="forecast_weeks">
+            {% for w in [1, 2, 3, 4] %}
+            <option value="{{ w }}" {% if w == user["forecast_weeks"] %}selected{% endif %}>{{ w }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="language">{{ t("settings.language") }}</label>
+        <select id="language" name="language">
+            {% for code in languages %}
+            <option value="{{ code }}" {% if code == user["language"] %}selected{% endif %}>{{ code | upper }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="timezone">{{ t("settings.timezone") }}</label>
+        <select id="timezone" name="timezone">
+            {% for tz in tz_choices %}
+            <option value="{{ tz }}" {% if tz == user["timezone"] %}selected{% endif %}>{{ tz }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn-primary">{{ t("settings.save") }}</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2 class="section-title">{{ t("settings.password_title") }}</h2>
+    <form method="post" action="/settings/password" class="settings-form">
+        <label for="current">{{ t("settings.current") }}</label>
+        <input id="current" name="current" type="password" autocomplete="current-password" required>
+
+        <label for="new">{{ t("settings.new") }}</label>
+        <input id="new" name="new" type="password" autocomplete="new-password" required>
+
+        <label for="confirm">{{ t("settings.confirm") }}</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+
+        <button type="submit" class="btn-primary">{{ t("settings.change") }}</button>
+    </form>
+</section>
+
+{% if user["role"] == "admin" %}
+<a class="card row-card" href="/admin">
+    <span>
+        <span class="row-card-title">{{ t("settings.admin_link") }}</span>
+    </span>
+    <span class="row-card-arrow">→</span>
+</a>
+{% endif %}
+
+<p class="auth-alt"><a href="/">← {{ t("nav.balance") }}</a></p>
+{% endblock %}

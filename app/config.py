@@ -8,6 +8,19 @@ load_dotenv()
 
 APP_VERSION = "0.1.0"
 
+TZ_CHOICES = (
+    "UTC",
+    "Europe/Kaliningrad",
+    "Europe/Moscow",
+    "Europe/Samara",
+    "Asia/Yekaterinburg",
+    "Asia/Novosibirsk",
+    "Asia/Krasnoyarsk",
+    "Asia/Irkutsk",
+    "Asia/Yakutsk",
+    "Asia/Vladivostok",
+)
+
 
 def _int_env(name: str, default: int) -> int:
     try:

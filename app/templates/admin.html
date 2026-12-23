@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">{{ t("admin.title") }}</h1>
+
+    {% if created_code %}
+    <p class="ok-note">{{ t("admin.invite_created") }}: <b>{{ created_code }}</b></p>
+    {% endif %}
+    {% if saved == "pw" %}
+    <p class="ok-note">{{ t("admin.pw_reset_done") }}</p>
+    {% endif %}
+    {% if error == "pw_short" %}
+    <p class="error">{{ t("auth.error_short_password") }}</p>
+    {% endif %}
+
+    <h2 class="section-title">{{ t("admin.invites") }}</h2>
+    <form method="post" action="/admin/invites/create" class="inline-form">
+        <button type="submit" class="btn-primary btn-inline">{{ t("admin.create_invite") }}</button>
+    </form>
+    {% for inv in invites %}
+    <div class="fx-row">
+        <span class="fx-date">{{ inv.code }}</span>
+        <span class="pay-name">
+            {% if inv.used_by %}
+            {{ t("admin.used") }}: {{ inv.used_by_login }}
+            {% else %}
+            {{ t("admin.unused") }} · {{ inv.created_at[:10] }}
+            {% endif %}
+        </span>
+        {% if not inv.used_by %}
+        <form method="post" action="/admin/invites/{{ inv.code }}/revoke">
+            <button type="submit" class="btn-small btn-danger">{{ t("admin.revoke") }}</button>
+        </form>
+        {% endif %}
+    </div>
+    {% else %}
+    <p class="muted">{{ t("admin.no_invites") }}</p>
+    {% endfor %}
+</section>
+
+<section class="card">
+    <h2 class="section-title">{{ t("admin.users") }}</h2>
+    {% for u in users %}
+    <div class="fx-row">
+        <span class="fx-date">{{ u.id }}</span>
+        <span class="pay-name">
+            {{ u.login }}
+            {% if u.role == "admin" %}· {{ t("admin.role_admin") }}{% endif %}
+            {% if u.id == user.id %}· {{ t("admin.you") }}{% endif %}
+        </span>
+        <span class="muted">{{ u.created_at[:10] }}</span>
+    </div>
+    <form method="post" action="/admin/users/{{ u.id }}/reset" class="inline-form">
+        <input type="password" name="password" placeholder="{{ t("admin.new_pw_for") }} {{ u.login }}"
+               minlength="6" required>
+        <button type="submit" class="btn-small">{{ t("admin.reset_pw") }}</button>
+    </form>
+    {% endfor %}
+    <p class="auth-alt"><a href="/settings">← {{ t("settings.title") }}</a></p>
+</section>
+{% endblock %}

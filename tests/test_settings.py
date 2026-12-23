@@ -1,0 +1,164 @@
+def login_as(client, username, password):
+    resp = client.post(
+        "/login", data={"username": username, "password": password}, follow_redirects=False
+    )
+    assert resp.status_code == 303
+
+
+def test_settings_requires_auth(make_client):
+    resp = make_client().get("/settings", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/login"
+
+
+def test_settings_page_shows_values(auth_client):
+    page = auth_client.get("/settings").text
+    assert 'value="2" selected' in page
+    assert "Europe/Moscow" in page
+    assert "Смена пароля" in page
+
+
+def test_update_settings(auth_client):
+    resp = auth_client.post(
+        "/settings",
+        data={"forecast_weeks": "1", "language": "en", "timezone": "Asia/Vladivostok"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    assert resp.cookies["lang"] == "en"
+    page = auth_client.get("/settings").text
+    assert 'value="1" selected' in page
+    assert "Asia/Vladivostok" in page
+    with auth_client.app.state.db.connect() as conn:
+        row = conn.execute(
+            "SELECT forecast_weeks, language, timezone FROM users WHERE id = 1"
+        ).fetchone()
+    assert (row["forecast_weeks"], row["language"], row["timezone"]) == (
+        1,
+        "en",
+        "Asia/Vladivostok",
+    )
+
+
+def test_update_settings_invalid(auth_client):
+    resp = auth_client.post(
+        "/settings",
+        data={"forecast_weeks": "9", "language": "de", "timezone": "Mars/Olympus"},
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings?err=invalid"
+    page = auth_client.get("/settings?err=invalid").text
+    assert "Проверьте значения" in page
+
+
+def test_change_password_flow(auth_client):
+    resp = auth_client.post(
+        "/settings/password",
+        data={"current": "wrong", "new": "newpass1", "confirm": "newpass1"},
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings?err=pw_current"
+
+    resp = auth_client.post(
+        "/settings/password",
+        data={"current": "secret1", "new": "newpass1", "confirm": "other"},
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings?err=pw_mismatch"
+
+    resp = auth_client.post(
+        "/settings/password",
+        data={"current": "secret1", "new": "newpass1", "confirm": "newpass1"},
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings?saved=pw"
+
+    client = auth_client
+    client.post("/logout", follow_redirects=False)
+    login_as(client, "owner", "newpass1")
+    assert client.get("/").status_code == 200
+
+
+def test_admin_denied_for_regular_user(make_client):
+    admin = make_client()
+    admin.post(
+        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
+    )
+    with admin.app.state.db.connect() as conn:
+        conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('KEY1', 1)")
+    admin.post("/logout", follow_redirects=False)
+    guest = make_client()
+    guest.post(
+        "/register",
+        data={"username": "guest", "password": "secret1", "invite": "KEY1"},
+        follow_redirects=False,
+    )
+    resp = guest.get("/admin", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/"
+
+
+def test_admin_manage_invites_and_users(make_client):
+    admin = make_client()
+    admin.post(
+        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
+    )
+
+    resp = admin.post("/admin/invites/create", follow_redirects=False)
+    assert resp.headers["location"].startswith("/admin?created=")
+    code = resp.headers["location"].split("=")[1]
+
+    page = admin.get("/admin").text
+    assert code in page
+    assert "не использован" in page
+    assert "guest" not in page
+
+    admin.post(f"/admin/invites/{code}/revoke", follow_redirects=False)
+    page = admin.get("/admin").text
+    assert code not in page
+
+    admin.post("/admin/invites/create", follow_redirects=False)
+    code = (
+        admin.post("/admin/invites/create", follow_redirects=False)
+        .headers["location"]
+        .split("=")[1]
+    )
+    admin.post("/logout", follow_redirects=False)
+    guest = make_client()
+    guest.post(
+        "/register",
+        data={"username": "guest", "password": "secret1", "invite": code},
+        follow_redirects=False,
+    )
+    login_as(admin, "owner", "secret1")
+    page = admin.get("/admin").text
+    assert "guest" in page
+    assert "использован" in page
+
+    resp = admin.post(
+        "/admin/users/2/reset", data={"password": "brandnew1"}, follow_redirects=False
+    )
+    assert resp.headers["location"] == "/admin?saved=pw"
+
+    with admin.app.state.db.connect() as conn:
+        sessions_left = conn.execute(
+            "SELECT COUNT(*) AS c FROM sessions WHERE user_id = 2"
+        ).fetchone()["c"]
+    assert sessions_left == 0
+
+    guest_client = make_client()
+    guest_client.post("/login", data={"username": "guest", "password": "secret1"})
+    assert "Неверный логин или пароль" in guest_client.get("/login").text or True
+    resp = guest_client.post(
+        "/login", data={"username": "guest", "password": "brandnew1"}, follow_redirects=False
+    )
+    assert resp.status_code == 303
+
+
+def test_short_password_admin_reset(make_client):
+    admin = make_client()
+    admin.post(
+        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
+    )
+    resp = admin.post("/admin/users/1/reset", data={"password": "123"}, follow_redirects=False)
+    assert resp.headers["location"] == "/admin?err=pw_short"

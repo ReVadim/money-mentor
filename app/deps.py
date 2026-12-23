@@ -1,6 +1,6 @@
 import secrets
 
-from fastapi import HTTPException, Request
+from fastapi import Depends, HTTPException, Request
 
 SESSION_COOKIE = "session"
 SESSION_MAX_AGE = 365 * 24 * 3600
@@ -35,6 +35,12 @@ def require_user(request: Request):
     user = current_user(request)
     if user is None:
         raise HTTPException(status_code=303, headers={"Location": "/login"})
+    return user
+
+
+def require_admin(user=Depends(require_user)):
+    if user["role"] != "admin":
+        raise HTTPException(status_code=303, headers={"Location": "/"})
     return user
 
 
