@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card calc-card">
+    <h1 class="page-title">
+        {{ t("calc.title_add") if mode == "income" else t("calc.title_minus") }}
+    </h1>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="{{ "/add" if mode == "income" else "/minus" }}" id="calc"
+          data-mode="{{ mode }}">
+        <div class="calc-display" data-display>0</div>
+        <input type="hidden" name="amount" data-amount>
+
+        {% if mode == "income" %}
+        <p class="calc-label">{{ t("calc.source") }}</p>
+        <div class="sources">
+            <button type="button" class="source-btn" data-source="card">
+                <span class="src-icon">💳</span> {{ t("calc.source_card") }}
+            </button>
+            <button type="button" class="source-btn" data-source="yandex">
+                <span class="src-icon src-yandex">Я</span> {{ t("calc.source_yandex") }}
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="keypad">
+            {% for d in ["1", "2", "3", "4", "5", "6", "7", "8", "9"] %}
+            <button type="button" class="key" data-digit="{{ d }}">{{ d }}</button>
+            {% endfor %}
+            <button type="button" class="key key-action" data-action="clear">C</button>
+            <button type="button" class="key" data-digit="0">0</button>
+            <button type="button" class="key key-action" data-action="backspace">⌫</button>
+        </div>
+
+        <button type="submit" class="btn-primary" data-submit disabled>
+            {{ t("calc.submit") }}
+        </button>
+    </form>
+
+    <p class="auth-alt"><a href="/">← {{ t("nav.balance") }}</a></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/calculator.js" defer></script>
+{% endblock %}

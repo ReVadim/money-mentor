@@ -1,0 +1,18 @@
+GREEN_HUE = 142
+
+
+def state_for(balance_value: int, upcoming_total: int | None) -> dict:
+    if balance_value < 0:
+        return {"kind": "debt", "frame": "frame-debt", "color": "hsl(0, 78%, 62%)", "pct": 100}
+    if upcoming_total is None or balance_value >= upcoming_total:
+        return {
+            "kind": "ok",
+            "frame": "frame-ok",
+            "color": f"hsl({GREEN_HUE}, 60%, 52%)",
+            "pct": 0,
+        }
+    pct = round((upcoming_total - balance_value) * 100 / upcoming_total)
+    pct = max(1, min(100, pct))
+    hue = round(GREEN_HUE - GREEN_HUE * pct / 100)
+    frame = "frame-ok" if pct <= 20 else ("frame-warn" if pct <= 60 else "frame-bad")
+    return {"kind": "warn", "frame": frame, "color": f"hsl({hue}, 68%, 52%)", "pct": pct}

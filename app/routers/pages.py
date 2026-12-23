@@ -1,9 +1,13 @@
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import RedirectResponse
 
+from ..clock import local_today
 from ..config import APP_VERSION
 from ..deps import current_user, lang_from_request
 from ..i18n import translate
+from ..indicators import state_for
+from ..ledger import balance
+from ..schedule import next_payment
 from .templates import templates
 
 router = APIRouter()
@@ -15,6 +19,13 @@ def index(request: Request, lang: str | None = Query(default=None)):
     if user is None:
         return RedirectResponse("/login", status_code=303)
     current = lang_from_request(request, lang)
+    db = request.app.state.db
+    with db.connect() as conn:
+        balance_value = balance(conn, user["id"])
+        upcoming = next_payment(conn, user["id"], local_today(user["timezone"]))
+
+    upcoming_total = upcoming[2] if upcoming else None
+    state = state_for(balance_value, upcoming_total)
     response = templates.TemplateResponse(
         request,
         "index.html",
@@ -23,6 +34,9 @@ def index(request: Request, lang: str | None = Query(default=None)):
             "user": user,
             "t": lambda key: translate(current, key),
             "version": APP_VERSION,
+            "balance_value": balance_value,
+            "state": state,
+            "upcoming": upcoming,
         },
     )
     if lang and lang != request.cookies.get("lang"):

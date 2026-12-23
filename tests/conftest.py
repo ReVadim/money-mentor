@@ -29,3 +29,26 @@ def make_client(tmp_env):
         return TestClient(create_app(settings))
 
     return _make
+
+
+@pytest.fixture
+def auth_client(make_client):
+    client = make_client()
+    resp = client.post(
+        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
+    )
+    assert resp.status_code == 303
+    return client
+
+
+@pytest.fixture
+def add_payment():
+    def _add(client, day, amount, name=""):
+        resp = client.post(
+            "/payments",
+            data={"day": str(day), "amount": str(amount), "name": name},
+            follow_redirects=False,
+        )
+        assert resp.status_code == 303
+
+    return _add

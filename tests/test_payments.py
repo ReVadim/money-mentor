@@ -6,26 +6,6 @@ from app.manage import main as manage_main
 from app.schedule import effective_date, next_payment
 
 
-@pytest.fixture
-def auth_client(make_client):
-    client = make_client()
-    resp = client.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
-    assert resp.status_code == 303
-    return client
-
-
-def add_payment(client, day, amount, name=""):
-    resp = client.post(
-        "/payments",
-        data={"day": str(day), "amount": str(amount), "name": name},
-        follow_redirects=False,
-    )
-    assert resp.status_code == 303
-    return resp
-
-
 def test_effective_day_clamp():
     assert effective_date(2026, 2, 31) == date(2026, 2, 28)
     assert effective_date(2026, 2, 30) == date(2026, 2, 28)
@@ -37,7 +17,7 @@ def test_effective_day_clamp():
     assert effective_date(2026, 1, 3) == date(2026, 1, 3)
 
 
-def test_crud_flow(auth_client):
+def test_crud_flow(auth_client, add_payment):
     add_payment(auth_client, 12, 9100, "credit")
     add_payment(auth_client, 12, 46000, "loan")
     add_payment(auth_client, 31, 83400, "rent")
@@ -107,7 +87,7 @@ def test_isolation_between_users(make_client):
     assert "70 000" not in page
 
 
-def test_next_payment_logic(auth_client):
+def test_next_payment_logic(auth_client, add_payment):
     add_payment(auth_client, 17, 43200)
     add_payment(auth_client, 3, 34000)
     add_payment(auth_client, 12, 9100)

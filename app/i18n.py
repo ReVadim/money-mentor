@@ -8,11 +8,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nav.forecast": "Прогноз",
         "nav.settings": "Настройки",
         "nav.help": "Справка",
-        "index.skeleton": (
-            "Каркас приложения развёрнут. Авторизация готова (M1), "
-            "константные платежи появятся на этапе M2."
-        ),
-        "index.stage": "Текущий этап: M1 — аутентификация",
         "auth.login_title": "Вход",
         "auth.register_title": "Регистрация",
         "auth.login": "Логин",
@@ -48,6 +43,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "payments.empty": "Платежей пока нет. Добавьте первый константный платёж.",
         "payments.error_day": "День должен быть числом от 1 до 31.",
         "payments.error_amount": "Сумма должна быть положительным числом.",
+        "index.balance": "Остаток на счете",
+        "index.upcoming": "Ближайшее списание",
+        "index.no_upcoming": "Константных платежей пока нет",
+        "index.debt": "Задолженность: не хватает средств",
+        "calc.title_add": "Пополнение",
+        "calc.title_minus": "Расход",
+        "calc.source": "Источник",
+        "calc.source_card": "Карта",
+        "calc.source_yandex": "Яндекс",
+        "calc.submit": "Внести",
+        "calc.error_amount": "Введите сумму больше нуля.",
+        "calc.error_source": "Выберите источник поступления.",
     },
     "en": {
         "app.subtitle": "Financial mentor",
@@ -55,11 +62,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nav.forecast": "Forecast",
         "nav.settings": "Settings",
         "nav.help": "Help",
-        "index.skeleton": (
-            "App skeleton is up. Authentication is done (M1), "
-            "fixed payments arrive in milestone M2."
-        ),
-        "index.stage": "Current milestone: M1 — authentication",
         "auth.login_title": "Sign in",
         "auth.register_title": "Create account",
         "auth.login": "Login",
@@ -93,6 +95,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "payments.empty": "No payments yet. Add your first fixed payment.",
         "payments.error_day": "Day must be a number from 1 to 31.",
         "payments.error_amount": "Amount must be a positive number.",
+        "index.balance": "Balance",
+        "index.upcoming": "Next debit",
+        "index.no_upcoming": "No fixed payments yet",
+        "index.debt": "Debt: insufficient funds",
+        "calc.title_add": "Income",
+        "calc.title_minus": "Expense",
+        "calc.source": "Source",
+        "calc.source_card": "Card",
+        "calc.source_yandex": "Yandex",
+        "calc.submit": "Add",
+        "calc.error_amount": "Amount must be greater than zero.",
+        "calc.error_source": "Choose an income source.",
     },
 }
 

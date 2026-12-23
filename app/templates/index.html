@@ -1,11 +1,29 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="card">
-    <p class="badge">M1</p>
-    <p class="muted">{{ t("index.stage") }}</p>
-    <p>{{ t("index.skeleton") }}</p>
+<section class="card balance-card {{ state.frame }}">
+    <p class="balance-label">{{ t("index.balance") }}</p>
+    <p class="balance-value" style="color: {{ state.color }}">
+        {%- if balance_value < 0 %}- {% endif %}{{ balance_value | abs | rub }}
+    </p>
+    {% if upcoming %}
+    <p class="upcoming {{ 'upcoming-red' if balance_value < upcoming[2] else 'upcoming-ok' }}">
+        {{ t("index.upcoming") }}: {{ "%02d" | format(upcoming[0].day) }} —
+        {{ upcoming[2] | rub }}
+        {%- if upcoming[1] | length > 1 %} · {{ upcoming[1] | length }}{% endif %}
+    </p>
+    {% else %}
+    <p class="muted">{{ t("index.no_upcoming") }}</p>
+    {% endif %}
+    {% if balance_value < 0 %}
+    <p class="debt-note">{{ t("index.debt") }}</p>
+    {% endif %}
 </section>
+
+<div class="actions">
+    <a class="action-btn minus" href="/minus" aria-label="-">−</a>
+    <a class="action-btn plus" href="/add" aria-label="+">+</a>
+</div>
 
 <a class="card row-card" href="/payments">
     <span>
