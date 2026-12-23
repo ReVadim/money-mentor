@@ -98,6 +98,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "admin.new_pw_for": "новый пароль для",
         "admin.reset_pw": "Сбросить",
         "admin.pw_reset_done": "Пароль сброшен, сессии пользователя завершены",
+        "help.title": "Справка",
     },
     "en": {
         "app.subtitle": "Financial mentor",
@@ -193,6 +194,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "admin.new_pw_for": "new password for",
         "admin.reset_pw": "Reset",
         "admin.pw_reset_done": "Password reset, user sessions revoked",
+        "help.title": "Help",
     },
 }
 
@@ -203,3 +205,125 @@ def normalize(lang: str | None) -> str:
 
 def translate(lang: str, key: str) -> str:
     return TRANSLATIONS.get(lang, {}).get(key) or TRANSLATIONS[DEFAULT_LANGUAGE].get(key) or key
+
+
+HELP_SECTIONS: dict[str, list[dict]] = {
+    "ru": [
+        {
+            "title": "С чего начать",
+            "items": [
+                "Зарегистрируйтесь — первый пользователь становится администратором, остальные входят по инвайт-кодам.",
+                "Откройте «Константные платежи» и внесите обязательные ежемесячные списания: кредиты, абонементы, долговые платежи.",
+                "Каждое поступление денег вносите кнопкой «+», выбрав источник — карту или Яндекс.",
+                "Главный экран всегда показывает остаток и ближайшее списание.",
+            ],
+        },
+        {
+            "title": "Константные платежи",
+            "items": [
+                "Платёж — это день месяца и сумма. В один день можно добавить несколько платежей.",
+                "Если в месяце нет такого дня (29, 30, 31), списание происходит в последний день месяца: 29, 30 и 31 февраля списываются 28-го.",
+                "Списания выполняются автоматически сразу после полуночи (00:01 по вашему часовому поясу).",
+                "После списания на экране появляется следующее ближайшее платежное списание.",
+            ],
+        },
+        {
+            "title": "Пополнения и расходы",
+            "items": [
+                "«+» — пополнение: введите сумму на калькуляторе и обязательно выберите источник: карта или Яндекс. Источник нужен для статистики и прогноза.",
+                "«−» — расход: просто вычитает сумму из остатка, источник не нужен.",
+                "На калькуляторе: C — очистить всё, ⌫ — стереть последнюю цифру.",
+            ],
+        },
+        {
+            "title": "Цвета и рамки",
+            "items": [
+                "Зелёные цифры — на ближайшее списание хватает.",
+                "Не хватает — цифры плавно желтеют и краснеют: 20% нехватки — салатовый, 50% — жёлтый, 100% — красный.",
+                "Отрицательный баланс: цифры красные, экран темнеет, рамка становится красной — у вас задолженность.",
+                "Рамка экрана: зелёная — всё под контролем, жёлтая — есть риск, красная — средств явно не хватает.",
+                "Строка ближайшего списания: красная, когда средств не хватает, серая — когда покрыто.",
+            ],
+        },
+        {
+            "title": "Как работает прогноз",
+            "items": [
+                "Прогноз строится по статистике пополнений «+»: для каждого дня месяца берётся среднее за три предыдущих полных месяца.",
+                "Пример: на 15-е число было 11000, 13000 и 12000 — прогноз на 15-е: 12000. Если приход был только в одном месяце из трёх (0, 15000, 0) — прогноз 5000.",
+                "Период прогноза настраивается: 1–4 недели (по умолчанию 2).",
+                "Манометр показывает состояние: стрелка в зелёной зоне — период пройдёте спокойно, жёлтая — есть риск, красная — денег не хватит.",
+                "Если статистики ещё нет — стрелка серая, прогноз заработает после первого полного месяца пополнений.",
+                "Каждый платёж в прогнозе окрашен заранее: зелёный — пройдёт, жёлтый/красный — вероятна нехватка.",
+            ],
+        },
+        {
+            "title": "Частые вопросы",
+            "items": [
+                "Забыли пароль? Пароль сбрасывает администратор в админ-разделе (или CLI-командой reset-password на сервере). Данные при этом не теряются.",
+                "Почему платёж не списался сегодня? Платёж, добавленный в день списания, впервые срабатывает со следующего месяца.",
+                "Сервер был выключен? Все пропущенные списания досчитаются автоматически при запуске (до 40 дней назад).",
+                "Данные хранятся на вашем сервере (SQLite). Делайте резервные копии папки data/.",
+                "Пригласить близкого? Администратор создаёт инвайт-код в админ-разделе — у каждого пользователя свои данные.",
+            ],
+        },
+    ],
+    "en": [
+        {
+            "title": "Getting started",
+            "items": [
+                "Register — the first user becomes the administrator, everyone else joins via invite codes.",
+                "Open «Fixed payments» and add your mandatory monthly debits: loans, subscriptions, debt payments.",
+                "Enter every income with the «+» button choosing a source — card or Yandex.",
+                "The main screen always shows your balance and the next scheduled debit.",
+            ],
+        },
+        {
+            "title": "Fixed payments",
+            "items": [
+                "A payment is a day of month plus an amount. Several payments can share one day.",
+                "If a month has no such day (29, 30, 31), the debit happens on the last day: Feb 29, 30 and 31 are all charged on the 28th.",
+                "Debits run automatically right after midnight (00:01 in your time zone).",
+                "After a debit the screen shows the next upcoming payment.",
+            ],
+        },
+        {
+            "title": "Income and expenses",
+            "items": [
+                "«+» is income: enter the amount on the calculator and pick a source — card or Yandex. Sources feed statistics and the forecast.",
+                "«−» is an expense: it simply subtracts the amount from the balance, no source needed.",
+                "Calculator keys: C clears everything, ⌫ erases the last digit.",
+            ],
+        },
+        {
+            "title": "Colors and frames",
+            "items": [
+                "Green digits — the next debit is covered.",
+                "Shortage makes digits shift from yellow to red: 20% shortfall — light green, 50% — yellow, 100% — red.",
+                "Negative balance: red digits, darkened screen, red frame — you are in debt.",
+                "Screen frame: green — under control, yellow — at risk, red — clearly not enough money.",
+                "Next debit line: red when uncovered, gray when covered.",
+            ],
+        },
+        {
+            "title": "How the forecast works",
+            "items": [
+                "The forecast uses your «+» history: for each day of month it takes the average over the previous three full months.",
+                "Example: the 15th saw 11000, 13000 and 12000 — the forecast for the 15th is 12000. If only one month had income (0, 15000, 0) — the forecast is 5000.",
+                "The forecast period is configurable: 1–4 weeks (2 by default).",
+                "The gauge shows your health: needle in the green zone — smooth period, yellow — risky, red — money will run out.",
+                "No statistics yet? The needle is gray; the forecast starts working after the first full month of income.",
+                "Every payment in the forecast is colored in advance: green — will pass, yellow/red — likely shortage.",
+            ],
+        },
+        {
+            "title": "FAQ",
+            "items": [
+                "Forgot your password? The administrator resets it in the admin panel (or via the reset-password CLI on the server). No data is lost.",
+                "Why wasn't a payment debited today? A payment created on its own debit day first triggers next month.",
+                "The server was down? All missed debits are caught up automatically on startup (up to 40 days back).",
+                "Data is stored on your own server (SQLite). Back up the data/ folder regularly.",
+                "Invite a family member? The admin creates an invite code in the admin panel — each user has private data.",
+            ],
+        },
+    ],
+}

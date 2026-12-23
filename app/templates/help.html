@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card help-card">
+    <h1 class="page-title">{{ t("help.title") }}</h1>
+    {% for section in sections %}
+    <h2 class="section-title">{{ section.title }}</h2>
+    <ul class="help-list">
+        {% for item in section["items"] %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    {% endfor %}
+    <p class="auth-alt"><a href="/">← {{ t("nav.balance") }}</a></p>
+</section>
+{% endblock %}

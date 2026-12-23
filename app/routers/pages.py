@@ -7,13 +7,31 @@ from ..clock import local_today
 from ..config import APP_VERSION
 from ..debits import catch_up, debited_today
 from ..deps import current_user, lang_from_request
-from ..i18n import translate
+from ..i18n import HELP_SECTIONS, translate
 from ..indicators import state_for
 from ..ledger import balance
 from ..schedule import next_payment
 from .templates import templates
 
 router = APIRouter()
+
+
+@router.get("/help")
+def help_page(request: Request):
+    user = current_user(request)
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    lang = lang_from_request(request, None)
+    return templates.TemplateResponse(
+        request,
+        "help.html",
+        {
+            "lang": lang,
+            "user": user,
+            "t": lambda key: translate(lang, key),
+            "sections": HELP_SECTIONS[lang],
+        },
+    )
 
 
 @router.get("/")

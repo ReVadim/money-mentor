@@ -23,6 +23,7 @@
                 <a href="/lang/en">EN</a>
             </span>
             {% if user %}
+            <a href="/help" class="help-link" title="{{ t('nav.help') }}">?</a>
             <span class="user-badge">{{ user["login"] }}</span>
             <form method="post" action="/logout">
                 <button type="submit" class="btn-link">{{ t("auth.logout") }}</button>
@@ -40,7 +41,7 @@
         <a href="/" class="active">{{ t("nav.balance") }}</a>
         <a href="/forecast">{{ t("nav.forecast") }}</a>
         <a href="/settings">{{ t("nav.settings") }}</a>
-        <a href="#">{{ t("nav.help") }}</a>
+        <a href="/help">{{ t("nav.help") }}</a>
     </nav>
     {% endif %}
 </div>
