@@ -222,3 +222,153 @@ body {
     font-size: 14px;
     margin-bottom: 8px;
 }
+
+.page-title {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.row-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+    margin-top: 12px;
+}
+
+.row-card-title {
+    display: block;
+    font-weight: 600;
+}
+
+.row-card-arrow {
+    color: var(--accent);
+    font-size: 20px;
+}
+
+.total {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.total b {
+    color: var(--text);
+}
+
+.pay-group {
+    padding: 10px 0;
+    border-top: 1px solid var(--panel-edge);
+}
+
+.pay-day {
+    display: inline-block;
+    background: var(--panel-edge);
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.pay-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+}
+
+.pay-name {
+    flex: 1;
+    color: var(--muted);
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pay-amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.pay-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-small {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--panel-edge);
+    border-radius: 6px;
+    padding: 4px 8px;
+    background: none;
+    cursor: pointer;
+}
+
+.btn-small:hover {
+    color: var(--text);
+}
+
+.btn-danger:hover {
+    color: var(--bad);
+    border-color: var(--bad);
+}
+
+.pay-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.pay-form-col {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.pay-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.pay-field label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.pay-field input {
+    background: var(--bg);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 15px;
+    padding: 8px 10px;
+    outline: none;
+    width: 110px;
+}
+
+.pay-field-name input {
+    width: 100%;
+    min-width: 160px;
+}
+
+.pay-field input:focus {
+    border-color: var(--accent);
+}
+
+.pay-form .btn-primary {
+    margin-top: 0;
+}
+
+.pay-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+}

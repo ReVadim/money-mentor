@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <div class="row-card">
+        <h1 class="page-title">{{ t("payments.title") }}</h1>
+        <span class="total">{{ t("payments.total") }}: <b>{{ month_total | rub }}</b></span>
+    </div>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if rows %}
+    {% for day, group in rows | groupby("day") %}
+    <div class="pay-group">
+        <div class="pay-day">{{ "%02d" | format(day | int) }}</div>
+        {% for g in group %}
+        <div class="pay-item">
+            <span class="pay-name">{{ g.name or "—" }}</span>
+            <span class="pay-amount">{{ g.amount | rub }}</span>
+            <span class="pay-actions">
+                <a class="btn-small" href="/payments/{{ g.id }}/edit">{{ t("payments.edit") }}</a>
+                <form method="post" action="/payments/{{ g.id }}/delete">
+                    <button type="submit" class="btn-small btn-danger">{{ t("payments.delete") }}</button>
+                </form>
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="muted">{{ t("payments.empty") }}</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2 class="page-title">{{ t("payments.add_title") }}</h2>
+    <form class="pay-form" method="post" action="/payments">
+        <div class="pay-field">
+            <label for="day">{{ t("payments.day") }}</label>
+            <input id="day" name="day" type="number" min="1" max="31" inputmode="numeric" required>
+        </div>
+        <div class="pay-field">
+            <label for="amount">{{ t("payments.amount") }}</label>
+            <input id="amount" name="amount" type="number" min="1" inputmode="numeric" required>
+        </div>
+        <div class="pay-field pay-field-name">
+            <label for="name">{{ t("payments.name") }}</label>
+            <input id="name" name="name" type="text" maxlength="60">
+        </div>
+        <button type="submit" class="btn-primary">{{ t("payments.add") }}</button>
+    </form>
+    <p class="auth-alt"><a href="/">← {{ t("nav.balance") }}</a></p>
+</section>
+{% endblock %}

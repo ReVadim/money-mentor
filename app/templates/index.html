@@ -2,8 +2,16 @@
 
 {% block content %}
 <section class="card">
-    <p class="badge">M0</p>
+    <p class="badge">M1</p>
     <p class="muted">{{ t("index.stage") }}</p>
     <p>{{ t("index.skeleton") }}</p>
 </section>
+
+<a class="card row-card" href="/payments">
+    <span>
+        <span class="row-card-title">{{ t("index.payments_link") }}</span>
+        <span class="muted">{{ t("index.payments_hint") }}</span>
+    </span>
+    <span class="row-card-arrow">→</span>
+</a>
 {% endblock %}
