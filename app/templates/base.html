@@ -17,9 +17,17 @@
             <span class="brand-name">Money Mentor</span>
             <span class="brand-sub">{{ t("app.subtitle") }}</span>
         </div>
-        <nav class="lang-switch">
-            <a href="/lang/ru">RU</a>
-            <a href="/lang/en">EN</a>
+        <nav class="header-nav">
+            <span class="lang-switch">
+                <a href="/lang/ru">RU</a>
+                <a href="/lang/en">EN</a>
+            </span>
+            {% if user %}
+            <span class="user-badge">{{ user["login"] }}</span>
+            <form method="post" action="/logout">
+                <button type="submit" class="btn-link">{{ t("auth.logout") }}</button>
+            </form>
+            {% endif %}
         </nav>
     </header>
 
@@ -27,12 +35,14 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% if user %}
     <nav class="app-nav">
         <a href="#" class="active">{{ t("nav.balance") }}</a>
         <a href="#">{{ t("nav.forecast") }}</a>
         <a href="#">{{ t("nav.settings") }}</a>
         <a href="#">{{ t("nav.help") }}</a>
     </nav>
+    {% endif %}
 </div>
 <script src="/static/js/app.js" defer></script>
 </body>

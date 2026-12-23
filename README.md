@@ -60,7 +60,16 @@ cp .env.example .env        # then edit settings if needed
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000 — the first registered user becomes the admin.
+Open http://127.0.0.1:8001 — the first registered user becomes the admin.
+
+## Management CLI
+
+```bash
+python -m app.manage init-db        # create database, apply migrations
+python -m app.manage list-users
+python -m app.manage create-invite  # invite code for a new user (admin required)
+python -m app.manage reset-password <login>   # revoke sessions too
+```
 
 ## Production deployment (VPS)
 

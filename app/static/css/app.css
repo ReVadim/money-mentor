@@ -63,6 +63,31 @@ body {
     color: var(--muted);
 }
 
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-badge {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.btn-link:hover {
+    color: var(--text);
+}
+
 .lang-switch a {
     color: var(--muted);
     text-decoration: none;
@@ -124,4 +149,76 @@ body {
 .app-nav a.active {
     color: var(--accent);
     font-weight: 600;
+}
+
+.auth-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-title {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.auth-card label {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+}
+
+.auth-card input {
+    background: var(--bg);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 16px;
+    padding: 10px 12px;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: var(--accent);
+}
+
+.btn-primary {
+    margin-top: 16px;
+    background: var(--accent);
+    color: #06251f;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.1);
+}
+
+.auth-alt {
+    margin-top: 14px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.auth-alt a {
+    color: var(--muted);
+}
+
+.error {
+    color: var(--bad);
+    font-size: 14px;
+    margin-bottom: 8px;
 }

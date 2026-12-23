@@ -25,6 +25,7 @@ class Settings:
     db_path: Path
     secret_key: str
     default_lang: str
+    cookie_secure: bool
 
     @classmethod
     def load(cls) -> "Settings":
@@ -37,4 +38,5 @@ class Settings:
             db_path=data_dir / os.getenv("APP_DB_NAME", "app.db"),
             secret_key=os.getenv("APP_SECRET_KEY", "dev-insecure-secret"),
             default_lang=os.getenv("APP_LANG_DEFAULT", "ru"),
+            cookie_secure=os.getenv("APP_COOKIE_SECURE", "0") in ("1", "true", "yes"),
         )

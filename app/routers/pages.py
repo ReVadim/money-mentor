@@ -1,27 +1,26 @@
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import RedirectResponse
-from fastapi.templating import Jinja2Templates
 
 from ..config import APP_VERSION
-from ..i18n import normalize, translate
+from ..deps import current_user, lang_from_request
+from ..i18n import translate
+from .templates import templates
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
-
-
-def resolve_lang(request: Request, query_lang: str | None, default: str) -> str:
-    return normalize(query_lang or request.cookies.get("lang") or default)
 
 
 @router.get("/")
 def index(request: Request, lang: str | None = Query(default=None)):
-    settings = request.app.state.settings
-    current = resolve_lang(request, lang, settings.default_lang)
+    user = current_user(request)
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    current = lang_from_request(request, lang)
     response = templates.TemplateResponse(
         request,
         "index.html",
         {
             "lang": current,
+            "user": user,
             "t": lambda key: translate(current, key),
             "version": APP_VERSION,
         },
@@ -33,7 +32,7 @@ def index(request: Request, lang: str | None = Query(default=None)):
 
 @router.get("/lang/{code}")
 def set_lang(code: str):
-    return RedirectResponse(f"/?lang={normalize(code)}", status_code=303)
+    return RedirectResponse(f"/?lang={code}", status_code=303)
 
 
 @router.get("/healthz")
