@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <div class="row-card">
+        <h1 class="page-title">{{ t("forecast.title") }}</h1>
+        <span class="total">{{ weeks }} {{ t("forecast.weeks_short") }}</span>
+    </div>
+
+    {% include "partials/gauge.html" %}
+
+    <div class="fx-summary">
+        <div class="fx-cell">
+            <span class="muted">{{ t("forecast.income_expected") }}</span>
+            <b>{{ income_expected | rub }}</b>
+        </div>
+        <div class="fx-cell">
+            <span class="muted">{{ t("forecast.debits_total") }}</span>
+            <b>{{ debits_total | rub }}</b>
+        </div>
+        <div class="fx-cell">
+            <span class="muted">{{ t("forecast.balance_end") }}</span>
+            <b>{{ end_balance | rub }}</b>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="page-title">{{ t("forecast.payments_title") }}</h2>
+    {% if entries %}
+    {% for entry in entries %}
+    <div class="fx-row">
+        <span class="fx-date">{{ "%02d" | format(entry.date.day) }}.{{ "%02d" | format(entry.date.month) }}</span>
+        <span class="pay-name">{{ entry.name or "—" }}</span>
+        <span class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</span>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="muted">{{ t("forecast.no_payments") }}</p>
+    {% endif %}
+    {% if not has_stats %}
+    <p class="muted">{{ t("forecast.no_data") }}</p>
+    {% endif %}
+    <p class="auth-alt"><a href="/">← {{ t("nav.balance") }}</a></p>
+</section>
+{% endblock %}

@@ -55,6 +55,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "calc.submit": "Внести",
         "calc.error_amount": "Введите сумму больше нуля.",
         "calc.error_source": "Выберите источник поступления.",
+        "index.forecast_link": "Прогноз",
+        "index.forecast_hint": "Расклад платежей и поступлений на 1–4 недели",
+        "forecast.title": "Прогноз",
+        "forecast.weeks_short": "нед.",
+        "forecast.income_expected": "Ожидаемый приход",
+        "forecast.debits_total": "Списания за период",
+        "forecast.balance_end": "Остаток в конце периода",
+        "forecast.payments_title": "Платежи периода",
+        "forecast.no_payments": "Списаний в этом периоде нет.",
+        "forecast.no_data": (
+            "Статистики пока нет — прогноз заработает после первого полного месяца пополнений."
+        ),
+        "gauge.no_data": "нет данных",
     },
     "en": {
         "app.subtitle": "Financial mentor",
@@ -107,6 +120,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "calc.submit": "Add",
         "calc.error_amount": "Amount must be greater than zero.",
         "calc.error_source": "Choose an income source.",
+        "index.forecast_link": "Forecast",
+        "index.forecast_hint": "Payments and income outlook for 1–4 weeks",
+        "forecast.title": "Forecast",
+        "forecast.weeks_short": "wk",
+        "forecast.income_expected": "Expected income",
+        "forecast.debits_total": "Debits in period",
+        "forecast.balance_end": "Balance at end of period",
+        "forecast.payments_title": "Payments in period",
+        "forecast.no_payments": "No debits in this period.",
+        "forecast.no_data": (
+            "No statistics yet — the forecast will work after the first full month of income."
+        ),
+        "gauge.no_data": "no data",
     },
 }
 

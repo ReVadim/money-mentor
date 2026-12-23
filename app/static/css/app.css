@@ -556,3 +556,87 @@ body {
     color: var(--muted);
     font-size: 18px;
 }
+
+.gauge {
+    text-align: center;
+    margin: 8px auto 4px;
+    max-width: 300px;
+}
+
+.gauge svg {
+    width: 100%;
+}
+
+.gz {
+    fill: none;
+    stroke-width: 14;
+    stroke-linecap: round;
+}
+
+.gz-red {
+    stroke: var(--bad);
+}
+
+.gz-yellow {
+    stroke: var(--warn);
+}
+
+.gz-green {
+    stroke: var(--ok);
+}
+
+.needle {
+    stroke: var(--text);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+
+.needle-gray {
+    stroke: var(--muted);
+}
+
+.hub {
+    fill: var(--text);
+}
+
+.gauge-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.fx-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.fx-cell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 14px;
+}
+
+.fx-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--panel-edge);
+}
+
+.fx-date {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 46px;
+}
+
+.fx-amount {
+    margin-left: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,16 @@
+<div class="gauge">
+    <svg viewBox="0 0 200 118" role="img" aria-label="forecast gauge">
+        <path d="M 20 100 A 80 80 0 0 1 60 30.72" class="gz gz-red"/>
+        <path d="M 60 30.72 A 80 80 0 0 1 140 30.72" class="gz gz-yellow"/>
+        <path d="M 140 30.72 A 80 80 0 0 1 180 100" class="gz gz-green"/>
+        {% if angle is none %}
+        <line x1="100" y1="100" x2="100" y2="38" class="needle needle-gray" transform="rotate(-90 100 100)"/>
+        {% else %}
+        <line x1="100" y1="100" x2="100" y2="38" class="needle" transform="rotate({{ angle }} 100 100)"/>
+        {% endif %}
+        <circle cx="100" cy="100" r="6" class="hub"/>
+    </svg>
+    <p class="gauge-value">
+        {% if health is none %}{{ t("gauge.no_data") }}{% else %}{{ health }}%{% endif %}
+    </p>
+</div>

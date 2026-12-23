@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import APP_VERSION, Settings
 from .db import Database
 from .debits import process_pending
-from .routers import auth, calc, pages, payments
+from .routers import auth, calc, forecast, pages, payments
 from .scheduler import shutdown_scheduler, start_scheduler
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -41,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(payments.router)
     app.include_router(calc.router)
+    app.include_router(forecast.router)
     app.mount(
         "/static",
         StaticFiles(directory=BASE_DIR / "app" / "static"),
