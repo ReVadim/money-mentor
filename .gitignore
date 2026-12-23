@@ -23,6 +23,7 @@ data/
 # Секреты и окружение
 .env
 .env.*
+!.env.example
 secrets/
 
 # IDE / OS

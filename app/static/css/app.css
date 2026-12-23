@@ -1,0 +1,127 @@
+:root {
+    --bg: #0f141b;
+    --panel: #171e28;
+    --panel-edge: #232d3a;
+    --text: #e8edf4;
+    --muted: #8b96a5;
+    --accent: #2dd4bf;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #ef4444;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100dvh;
+}
+
+.app-frame {
+    max-width: 720px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--panel-edge);
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--panel-edge);
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.lang-switch a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.lang-switch a:hover {
+    color: var(--text);
+    background: var(--panel-edge);
+}
+
+.app-main {
+    flex: 1;
+    padding: 16px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #06251f;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.app-nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--panel-edge);
+}
+
+.app-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.app-nav a.active {
+    color: var(--accent);
+    font-weight: 600;
+}
