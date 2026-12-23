@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -5,9 +6,18 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import APP_VERSION, Settings
 from .db import Database
+from .debits import process_pending
 from .routers import auth, calc, pages, payments
+from .scheduler import shutdown_scheduler, start_scheduler
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    start_scheduler(app)
+    yield
+    shutdown_scheduler(app)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -15,9 +25,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db = Database(settings.db_path)
     db.init()
 
-    app = FastAPI(title="Money Mentor", version=APP_VERSION, docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="Money Mentor",
+        version=APP_VERSION,
+        docs_url=None,
+        redoc_url=None,
+        lifespan=lifespan,
+    )
     app.state.settings = settings
     app.state.db = db
+    with db.connect() as conn:
+        process_pending(conn)
 
     app.include_router(pages.router)
     app.include_router(auth.router)

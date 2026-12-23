@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import RedirectResponse
 
 from ..clock import local_today
 from ..config import APP_VERSION
+from ..debits import catch_up, debited_today
 from ..deps import current_user, lang_from_request
 from ..i18n import translate
 from ..indicators import state_for
@@ -20,9 +23,13 @@ def index(request: Request, lang: str | None = Query(default=None)):
         return RedirectResponse("/login", status_code=303)
     current = lang_from_request(request, lang)
     db = request.app.state.db
+    today = local_today(user["timezone"])
     with db.connect() as conn:
+        catch_up(conn, user["id"], today)
         balance_value = balance(conn, user["id"])
-        upcoming = next_payment(conn, user["id"], local_today(user["timezone"]))
+        debited = debited_today(conn, user["id"], today)
+        upcoming_start = today + timedelta(days=1) if debited else today
+        upcoming = next_payment(conn, user["id"], upcoming_start)
 
     upcoming_total = upcoming[2] if upcoming else None
     state = state_for(balance_value, upcoming_total)

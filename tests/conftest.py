@@ -25,6 +25,7 @@ def make_client(tmp_env):
             secret_key="test-secret",
             default_lang="ru",
             cookie_secure=False,
+            scheduler_enabled=False,
         )
         return TestClient(create_app(settings))
 

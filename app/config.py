@@ -26,6 +26,7 @@ class Settings:
     secret_key: str
     default_lang: str
     cookie_secure: bool
+    scheduler_enabled: bool
 
     @classmethod
     def load(cls) -> "Settings":
@@ -39,4 +40,5 @@ class Settings:
             secret_key=os.getenv("APP_SECRET_KEY", "dev-insecure-secret"),
             default_lang=os.getenv("APP_LANG_DEFAULT", "ru"),
             cookie_secure=os.getenv("APP_COOKIE_SECURE", "0") in ("1", "true", "yes"),
+            scheduler_enabled=os.getenv("APP_SCHEDULER", "1") in ("1", "true", "yes"),
         )
