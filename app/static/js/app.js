@@ -54,3 +54,14 @@ if (installButton) {
         installButton.hidden = true;
     });
 }
+
+const deleteInput = document.querySelector("[data-delete-confirm]");
+const deleteButton = document.querySelector("[data-delete-btn]");
+if (deleteInput && deleteButton) {
+    deleteInput.addEventListener("input", () => {
+        deleteButton.disabled = true;
+    });
+    deleteInput.addEventListener("change", () => {
+        deleteButton.disabled = false;
+    });
+}

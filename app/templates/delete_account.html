@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_icons.html" import home_link with context %}
+
+{% block content %}
+<section class="card delete-card">
+    <h1 class="page-title">{{ t("settings.delete_title") }}</h1>
+    <p class="error">{{ t("settings.delete_warning") }}</p>
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form class="settings-form" method="post" action="/settings/delete-account">
+        <label for="confirm">{{ t("settings.delete_confirm_label") }}</label>
+        <input id="confirm" name="confirm" type="text"
+               autocomplete="off" data-delete-confirm required>
+        <div class="delete-actions">
+            <button type="submit" class="btn-primary btn-danger-solid" data-delete-btn disabled>
+                {{ t("settings.delete_btn") }}
+            </button>
+            <a class="btn-small" href="/settings">{{ t("settings.delete_cancel") }}</a>
+        </div>
+    </form>
+</section>
+
+<p class="auth-alt">{{ home_link() }}</p>
+{% endblock %}

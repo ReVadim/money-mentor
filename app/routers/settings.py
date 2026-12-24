@@ -106,6 +106,37 @@ def password_form(request: Request, user=Depends(require_user), saved: str = "",
     )
 
 
+@router.get("/settings/delete-account")
+def delete_account_form(request: Request, user=Depends(require_user)):
+    lang = _lang(request)
+    return templates.TemplateResponse(
+        request,
+        "delete_account.html",
+        _ctx(request, lang, user, {"error": None}),
+    )
+
+
+@router.post("/settings/delete-account")
+def delete_account(request: Request, user=Depends(require_user), confirm: str = Form("")):
+    lang = _lang(request)
+    word = "delete" if lang == "en" else "удалить"
+    if confirm.strip().lower() != word:
+        return templates.TemplateResponse(
+            request,
+            "delete_account.html",
+            _ctx(request, lang, user, {"error": translate(lang, "settings.delete_word_error")}),
+            status_code=400,
+        )
+    db = request.app.state.db
+    with db.connect() as conn:
+        conn.execute("UPDATE invite_codes SET used_by = NULL WHERE used_by = ?", (user["id"],))
+        conn.execute("DELETE FROM users WHERE id = ?", (user["id"],))
+    response = RedirectResponse("/login", status_code=303)
+    response.delete_cookie("session")
+    response.delete_cookie("lang")
+    return response
+
+
 @router.post("/settings/password")
 def change_password(
     request: Request,

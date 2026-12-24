@@ -279,6 +279,32 @@ body {
     color: var(--bad);
 }
 
+.btn-danger-solid {
+    background: var(--bad);
+    color: #ffffff;
+    border: none;
+}
+
+.btn-danger-solid:hover {
+    filter: brightness(1.1);
+}
+
+.delete-link .row-card-title {
+    color: var(--bad);
+}
+
+.delete-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.delete-card .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .calc-actions {
     display: flex;
     gap: 10px;

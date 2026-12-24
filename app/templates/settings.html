@@ -45,5 +45,12 @@
 </a>
 {% endif %}
 
+<a class="card row-card delete-link" href="/settings/delete-account">
+    <span>
+        <span class="row-card-title">{{ t("settings.delete_title") }}</span>
+    </span>
+    <span class="row-card-arrow">→</span>
+</a>
+
 <p class="auth-alt">{{ home_link() }}</p>
 {% endblock %}
