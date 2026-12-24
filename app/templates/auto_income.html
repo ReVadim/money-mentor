@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_icons.html" import home_link with context %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">{{ t("auto_income.title") }}</h1>
+    <p class="muted">{{ t("auto_income.hint") }}</p>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if rows %}
+    <div class="pay-group" style="border-top: none">
+        {% for r in rows %}
+        <div class="pay-item">
+            <span class="pay-name">{{ r.schedule }}{% if r.name %} · {{ r.name }}{% endif %}</span>
+            <span class="pay-amount">{{ r.amount | rub }}</span>
+            <span class="pay-actions">
+                <a class="btn-small" href="/auto-income/{{ r.id }}/edit">{{ t("auto_income.edit") }}</a>
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">{{ t("auto_income.empty") }}</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2 class="section-title">{{ t("auto_income.add") }}</h2>
+    <form class="pay-form pay-form-col" method="post" action="/auto-income">
+        <div class="pay-field">
+            <label for="ai-name">{{ t("auto_income.name") }}</label>
+            <input id="ai-name" name="name" type="text" maxlength="60" value="{{ values.name or "" }}">
+        </div>
+        <div class="pay-field">
+            <label for="ai-amount">{{ t("auto_income.amount") }}</label>
+            <input id="ai-amount" name="amount" type="number" min="1" inputmode="numeric" required>
+        </div>
+        <div class="pay-field">
+            <label for="ai-source">{{ t("auto_income.source") }}</label>
+            <select id="ai-source" name="source_id">
+                <option value="">{{ t("auto_income.no_source") }}</option>
+                {% for s in sources %}
+                <option value="{{ s.id }}">{{ s.icon }} {{ s.short_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="pay-field">
+            <label>{{ t("auto_income.schedule") }}</label>
+            <label class="radio-line">
+                <input type="radio" name="schedule_mode" value="month" checked>
+                {{ t("auto_income.schedule_month") }}
+            </label>
+            <input id="ai-day" name="day" type="number" min="1" max="31" inputmode="numeric" value="1">
+            <label class="radio-line">
+                <input type="radio" name="schedule_mode" value="week">
+                {{ t("auto_income.schedule_week") }}
+            </label>
+            <div class="wd-grid">
+                {% for label in [t("auto_income.wd_0"), t("auto_income.wd_1"), t("auto_income.wd_2"), t("auto_income.wd_3"), t("auto_income.wd_4"), t("auto_income.wd_5"), t("auto_income.wd_6")] %}
+                <label class="wd-check">
+                    <input type="checkbox" name="weekdays" value="{{ loop.index0 }}">{{ label }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">{{ t("auto_income.add") }}</button>
+    </form>
+</section>
+
+<p class="auth-alt">{{ home_link() }}</p>
+{% endblock %}

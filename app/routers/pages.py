@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse
 
 from ..clock import local_today
 from ..config import APP_VERSION
-from ..debits import catch_up, debited_today
+from ..debits import debited_today, run_for_user
 from ..deps import current_user, lang_from_request
 from ..forecast import build_forecast, income_averages
 from ..i18n import HELP_SECTIONS, translate
@@ -45,7 +45,7 @@ def index(request: Request, lang: str | None = Query(default=None)):
     today = local_today(user["timezone"])
     weeks = user["forecast_weeks"]
     with db.connect() as conn:
-        catch_up(conn, user["id"], today)
+        run_for_user(conn, user["id"], today)
         balance_value = balance(conn, user["id"])
         debited = debited_today(conn, user["id"], today)
         start = today + timedelta(days=1) if debited else today

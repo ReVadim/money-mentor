@@ -9,6 +9,7 @@ from .config import APP_VERSION, Settings
 from .db import Database
 from .debits import process_pending
 from .routers import admin, auth, calc, forecast, pages, payments, sources
+from .routers import auto_income as auto_income_routes
 from .routers import settings as settings_routes
 from .scheduler import shutdown_scheduler, start_scheduler
 
@@ -44,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(payments.router)
     app.include_router(calc.router)
     app.include_router(sources.router)
+    app.include_router(auto_income_routes.router)
     app.include_router(forecast.router)
     app.include_router(settings_routes.router)
     app.include_router(admin.router)

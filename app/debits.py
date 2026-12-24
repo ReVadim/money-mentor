@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from .auto_income import catch_up as catch_up_auto_incomes
 from .clock import local_today
 from .ledger import add_transaction
 from .schedule import effective_date
@@ -50,10 +51,15 @@ def catch_up(conn, user_id: int, today: date, window: int = WINDOW_DAYS) -> int:
     return count
 
 
+def run_for_user(conn, user_id: int, today: date) -> None:
+    catch_up_auto_incomes(conn, user_id, today)
+    catch_up(conn, user_id, today)
+
+
 def process_pending(conn) -> None:
     users = conn.execute("SELECT id, timezone FROM users").fetchall()
     for user in users:
-        catch_up(conn, user["id"], local_today(user["timezone"]))
+        run_for_user(conn, user["id"], local_today(user["timezone"]))
 
 
 def debited_today(conn, user_id: int, today: date) -> bool:

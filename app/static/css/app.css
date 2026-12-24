@@ -371,6 +371,38 @@ body {
     font-size: 13px;
 }
 
+.radio-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 14px;
+    margin: 6px 0 4px;
+}
+
+.wd-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.wd-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.wd-check input {
+    accent-color: var(--accent);
+}
+
 .auth-alt {
     margin-top: 14px;
     font-size: 13px;
