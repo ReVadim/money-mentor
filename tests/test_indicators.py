@@ -1,4 +1,4 @@
-from app.indicators import state_for
+from app.indicators import forecast_color, state_for
 
 
 def test_state_green_when_covered():
@@ -40,3 +40,53 @@ def test_state_debt():
     assert state["kind"] == "debt"
     assert state["frame"] == "frame-debt"
     assert state["color"].startswith("hsl(0")
+
+
+def test_forecast_color_covered_is_green():
+    assert forecast_color(5000, 1000) == "hsl(142, 60%, 52%)"
+
+
+def test_forecast_color_exact_cover_is_green():
+    assert forecast_color(1000, 1000) == "hsl(142, 60%, 52%)"
+
+
+def test_forecast_color_small_deficit_yellow():
+    assert forecast_color(900, 1000) == "hsl(43, 68%, 52%)"
+
+
+def test_forecast_color_half_deficit_orange():
+    assert forecast_color(500, 1000) == "hsl(24, 68%, 52%)"
+
+
+def test_forecast_color_full_deficit_red():
+    assert forecast_color(0, 1000) == "hsl(0, 68%, 52%)"
+
+
+def test_forecast_color_deep_debt_darker_red():
+    assert forecast_color(-500, 1000) == "hsl(0, 72%, 47%)"
+    assert forecast_color(-1000, 1000) == "hsl(0, 72%, 42%)"
+
+
+def test_forecast_color_no_light_green_zone():
+    from app.indicators import GREEN_HUE
+
+    for covered in range(0, 999, 100):
+        color = forecast_color(covered, 1000)
+        assert color != f"hsl({GREEN_HUE}, 68%, 52%)"
+
+
+def test_forecast_color_stays_red_after_debt_even_if_income_covers():
+    assert forecast_color(-62700, 15600) == "hsl(0, 72%, 42%)"
+
+
+def test_forecast_color_negative_projected_always_red():
+    for projected in (-1, -100, -50000):
+        assert forecast_color(projected, 1000).startswith("hsl(0, 72%,")
+
+
+def test_forecast_color_debt_mode_keeps_red_even_if_covered():
+    assert forecast_color(22300, 15600, debt_mode=True) == "hsl(0, 72%, 52%)"
+
+
+def test_forecast_color_without_debt_mode_still_green_when_covered():
+    assert forecast_color(22300, 15600) == "hsl(142, 60%, 52%)"

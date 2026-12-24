@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_icons.html" import home_link with context %}
+{% from "_icons.html" import back_link, home_link with context %}
 
 {% block content %}
 <section class="card">
@@ -29,13 +29,15 @@
 <section class="card">
     <h2 class="page-title">{{ t("forecast.payments_title") }}</h2>
     {% if entries %}
-    {% for entry in entries %}
-    <div class="fx-row">
-        <span class="fx-date">{{ "%02d" | format(entry.date.day) }}.{{ "%02d" | format(entry.date.month) }}</span>
-        <span class="pay-name">{{ entry.name or "—" }}</span>
-        <span class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</span>
+    <div class="fx-list">
+        {% for entry in entries %}
+        <div class="fx-row">
+            <span class="fx-date">{{ "%02d" | format(entry.date.day) }}.{{ "%02d" | format(entry.date.month) }}</span>
+            <span class="pay-name">{{ entry.name or "—" }}</span>
+            <span class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</span>
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
     {% else %}
     <p class="muted">{{ t("forecast.no_payments") }}</p>
     {% endif %}
@@ -52,5 +54,4 @@
     <span class="row-card-arrow">→</span>
 </a>
 
-<p class="auth-alt">{{ home_link() }}</p>
 {% endblock %}

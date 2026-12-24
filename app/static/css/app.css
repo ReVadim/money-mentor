@@ -318,21 +318,31 @@ body {
 }
 
 .source-add {
-    flex: 1;
+    flex: 0 0 25%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg);
-    border: 2px solid var(--accent);
-    border-radius: 8px;
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 18px;
-    text-decoration: none;
+    background: none;
+    border: none;
     min-height: 46px;
 }
 
-.source-add:hover {
+.source-add::before {
+    content: "+";
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.source-add:hover::before {
     background: var(--accent-soft);
 }
 
@@ -528,6 +538,68 @@ body {
     color: var(--accent);
 }
 
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--panel-edge);
+    background: var(--panel);
+    color: var(--muted);
+}
+
+.back-link:hover {
+    color: var(--accent);
+}
+
+.page-top {
+    margin-bottom: 10px;
+}
+
+.close-link {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--muted);
+    font-size: 24px;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.close-link:hover {
+    color: var(--text);
+    background: var(--panel-edge);
+}
+
+.calc-modal {
+    position: relative;
+}
+
+.sticky-form {
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.fx-list {
+    max-height: 42vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.fx-list::-webkit-scrollbar {
+    display: none;
+}
+
 .error {
     color: var(--bad);
     font-size: 14px;
@@ -661,7 +733,7 @@ body {
     font-size: 15px;
     padding: 8px 10px;
     outline: none;
-    width: 110px;
+    width: 100%;
 }
 
 .pay-field-name input {
@@ -675,6 +747,7 @@ body {
 
 .pay-form .btn-primary {
     margin-top: 0;
+    flex: 1 1 100%;
 }
 
 .pay-bottom {
@@ -748,6 +821,9 @@ body {
     font-size: 13px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .upcoming {
@@ -985,7 +1061,7 @@ body {
 .settings-form {
     display: flex;
     flex-direction: column;
-    max-width: 380px;
+    width: 100%;
 }
 
 .settings-form label {
@@ -996,6 +1072,7 @@ body {
 
 .settings-form select,
 .settings-form input {
+    width: 100%;
     background: var(--bg);
     border: 1px solid var(--panel-edge);
     border-radius: 8px;

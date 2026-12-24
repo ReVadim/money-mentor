@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "_icons.html" import home_link with context %}
+{% from "_icons.html" import back_link with context %}
 
 {% block content %}
+<div class="page-top">{{ back_link("/add") }}</div>
 <section class="card">
     <h1 class="page-title">{{ t("sources.title") }}</h1>
 
@@ -55,5 +56,4 @@
     {% endif %}
 </section>
 
-<p class="auth-alt">{{ home_link() }}</p>
 {% endblock %}

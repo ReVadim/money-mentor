@@ -1,6 +1,8 @@
 {% extends "base.html" %}
+{% from "_icons.html" import back_link with context %}
 
 {% block content %}
+<div class="page-top">{{ back_link("/settings") }}</div>
 <section class="card">
     <h1 class="page-title">{{ t("admin.title") }}</h1>
 
@@ -57,6 +59,5 @@
         <button type="submit" class="btn-small">{{ t("admin.reset_pw") }}</button>
     </form>
     {% endfor %}
-    <p class="auth-alt"><a href="/settings">← {{ t("settings.title") }}</a></p>
-</section>
+    </section>
 {% endblock %}

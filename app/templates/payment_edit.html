@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import back_link with context %}
 
 {% block content %}
 <section class="card">
@@ -27,7 +28,7 @@
     </form>
 
     <div class="pay-bottom">
-        <a class="btn-small" href="/payments">← {{ t("payments.title") }}</a>
+        {{ back_link("/payments") }}
         <form method="post" action="/payments/{{ row.id }}/delete">
             <button type="submit" class="btn-small btn-danger">{{ t("payments.delete") }}</button>
         </form>

@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from .indicators import state_for
+from .indicators import forecast_color, state_for
 from .schedule import effective_date
 
 MONTHS_BACK = 3
@@ -42,6 +42,7 @@ def build_forecast(conn, user_id: int, balance_value: int, start: date, weeks: i
         "SELECT * FROM fixed_payments WHERE user_id = ? ORDER BY day, id", (user_id,)
     ).fetchall()
     projected = balance_value
+    went_negative = False
     entries = []
     for offset in range(days):
         day = start + timedelta(days=offset)
@@ -58,11 +59,13 @@ def build_forecast(conn, user_id: int, balance_value: int, start: date, weeks: i
                     "name": payment["name"],
                     "amount": payment["amount"],
                     "balance_before": projected,
-                    "color": state["color"],
+                    "color": forecast_color(projected, payment["amount"], went_negative),
                     "kind": state["kind"],
                 }
             )
             projected -= payment["amount"]
+            if projected < 0:
+                went_negative = True
     return entries, projected
 
 

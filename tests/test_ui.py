@@ -21,13 +21,36 @@ def test_index_has_no_balance_caption(auth_client):
     assert "balance-label" not in page
 
 
-def test_inner_pages_have_home_icon(auth_client):
-    for path in ("/add", "/forecast", "/payments", "/help", "/settings"):
+def test_inner_pages_have_back_icon(auth_client):
+    for path in (
+        "/add",
+        "/history",
+        "/payments",
+        "/auto-income",
+        "/settings/profile",
+        "/settings/password",
+    ):
         page = auth_client.get(path).text
-        assert "home-link" in page, path
-        assert "←" not in page, path
+        assert "back-link" in page or "close-link" in page, path
+        assert "home-link" not in page, path
 
 
-def test_home_icon_absent_on_index(auth_client):
-    page = auth_client.get("/").text
-    assert "home-link" not in page
+def test_first_level_pages_have_no_home(auth_client):
+    for path in ("/forecast", "/settings", "/help"):
+        page = auth_client.get(path).text
+        assert "home-link" not in page, path
+        assert "back-link" not in page, path
+
+
+def test_calculator_has_close_button(auth_client):
+    page = auth_client.get("/add").text
+    assert 'href="/" class="close-link"' in page
+    assert 'name="source_id"' in page
+    assert "необязательно" not in page
+    assert "source-add" in page
+    assert "(+)" not in page
+
+
+def test_history_has_back_to_forecast(auth_client):
+    page = auth_client.get("/history").text
+    assert 'href="/forecast" class="back-link"' in page
