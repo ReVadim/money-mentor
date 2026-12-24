@@ -35,20 +35,22 @@
         </div>
         <div class="pay-field">
             <label>{{ t("auto_income.schedule") }}</label>
-            <div class="ai-modes">
-                <label class="radio-line">
-                    <input type="radio" name="schedule_mode" value="month"
-                           {% if row.day_of_month %}checked{% endif %}>
-                    {{ t("auto_income.schedule_month") }}
-                </label>
-                <label class="radio-line">
-                    <input type="radio" name="schedule_mode" value="week"
-                           {% if not row.day_of_month %}checked{% endif %}>
-                    {{ t("auto_income.schedule_week") }}
-                </label>
+            <div class="ai-schedule-row">
+                <input id="ai-day" name="day" type="number" min="1" max="31" inputmode="numeric"
+                       value="{{ row.day_of_month or 1 }}">
+                <div class="ai-modes">
+                    <label class="radio-line">
+                        <input type="radio" name="schedule_mode" value="month"
+                               {% if row.day_of_month %}checked{% endif %}>
+                        {{ t("auto_income.schedule_month") }}
+                    </label>
+                    <label class="radio-line">
+                        <input type="radio" name="schedule_mode" value="week"
+                               {% if not row.day_of_month %}checked{% endif %}>
+                        {{ t("auto_income.schedule_week") }}
+                    </label>
+                </div>
             </div>
-            <input id="ai-day" name="day" type="number" min="1" max="31" inputmode="numeric"
-                   value="{{ row.day_of_month or 1 }}">
             {% set picked = row.weekdays.split(",") if row.weekdays else [] %}
             <div class="wd-grid">
                 {% for label in [t("auto_income.wd_0"), t("auto_income.wd_1"), t("auto_income.wd_2"), t("auto_income.wd_3"), t("auto_income.wd_4"), t("auto_income.wd_5"), t("auto_income.wd_6")] %}

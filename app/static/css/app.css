@@ -425,6 +425,27 @@ body {
     flex-wrap: wrap;
 }
 
+.ai-schedule-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-schedule-row #ai-day {
+    flex: 0 0 25%;
+    width: 100%;
+    min-width: 0;
+}
+
+.ai-schedule-row .ai-modes {
+    flex: 1;
+    margin-top: 0;
+}
+
+.ai-schedule-row .radio-line {
+    margin: 0;
+}
+
 #ai-day:disabled,
 .wd-check input:disabled {
     opacity: 0.45;

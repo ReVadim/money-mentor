@@ -253,6 +253,7 @@ def test_income_form_layout(auth_client):
     page = auth_client.get("/auto-income").text
     assert "data-schedule-form" in page
     assert 'class="ai-row"' in page
+    assert 'class="ai-schedule-row"' in page
     assert 'class="ai-modes"' in page
     assert 'id="ai-amount"' in page
     assert 'id="ai-source"' in page
