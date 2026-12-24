@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "mm-cache-v1";
+const CACHE = "mm-cache-v2";
 const ASSETS = [
     "/offline",
     "/static/css/app.css",
@@ -43,11 +43,13 @@ self.addEventListener("fetch", (event) => {
     if (request.url.startsWith(self.location.origin) && path.startsWith("/static/")) {
         event.respondWith(
             caches.match(request).then((cached) => {
-                const fetched = fetch(request).then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put(request, copy));
-                    return response;
-                });
+                const fetched = fetch(request)
+                    .then((response) => {
+                        const copy = response.clone();
+                        caches.open(CACHE).then((cache) => cache.put(request, copy));
+                        return response;
+                    })
+                    .catch(() => cached);
                 return cached || fetched;
             })
         );

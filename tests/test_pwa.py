@@ -3,7 +3,7 @@ def test_sw_js_served_at_root(make_client):
     assert resp.status_code == 200
     assert "javascript" in resp.headers["content-type"]
     assert "Service-Worker-Allowed" in resp.headers
-    assert "mm-cache-v1" in resp.text
+    assert "mm-cache-v2" in resp.text
     assert "/offline" in resp.text
 
 

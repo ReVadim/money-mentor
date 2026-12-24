@@ -16,6 +16,7 @@
         <input type="hidden" name="amount" data-amount>
 
         {% if mode == "income" %}
+        <input type="hidden" name="source" data-source-input>
         <p class="calc-label">{{ t("calc.source") }}</p>
         <div class="sources">
             <button type="button" class="source-btn" data-source="card">

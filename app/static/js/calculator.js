@@ -6,6 +6,7 @@
 
     const display = root.querySelector("[data-display]");
     const hidden = root.querySelector("[data-amount]");
+    const hiddenSource = root.querySelector("[data-source-input]");
     const submit = root.querySelector("[data-submit]");
     const sourceButtons = Array.from(root.querySelectorAll("[data-source]"));
     const maxLen = 9;
@@ -15,6 +16,7 @@
     function render() {
         display.textContent = value === "" ? "0" : Number(value).toLocaleString("ru-RU");
         hidden.value = value;
+        if (hiddenSource) hiddenSource.value = source;
         const hasValue = value !== "" && Number(value) > 0;
         submit.disabled = root.dataset.mode === "income" ? !(hasValue && source) : !hasValue;
         sourceButtons.forEach((btn) => {

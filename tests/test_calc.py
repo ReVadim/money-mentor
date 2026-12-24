@@ -62,3 +62,11 @@ def test_calc_page_income_has_sources(auth_client):
 
     page = auth_client.get("/minus").text
     assert "data-source" not in page
+
+
+def test_income_form_carries_source_field(auth_client):
+    page = auth_client.get("/add").text
+    assert '<input type="hidden" name="source" data-source-input>' in page
+
+    page = auth_client.get("/minus").text
+    assert 'name="source"' not in page
