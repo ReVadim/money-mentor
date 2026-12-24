@@ -768,7 +768,7 @@ body {
     margin-bottom: 4px;
 }
 
-.pay-field input,
+.pay-field input:not([type="radio"]):not([type="checkbox"]),
 .pay-field select {
     background: var(--bg);
     border: 1px solid var(--panel-edge);
@@ -785,7 +785,7 @@ body {
     min-width: 160px;
 }
 
-.pay-field input:focus,
+.pay-field input:not([type="radio"]):not([type="checkbox"]):focus,
 .pay-field select:focus {
     border-color: var(--accent);
 }
