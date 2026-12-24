@@ -21,4 +21,4 @@ def test_all_migrations_applied(make_client):
     db = client.app.state.db
     with db.connect() as conn:
         versions = [row["version"] for row in conn.execute("SELECT version FROM schema_version")]
-    assert versions == [1, 2, 3, 4, 5, 6]
+    assert versions == [1, 2, 3, 4, 5, 6, 7]

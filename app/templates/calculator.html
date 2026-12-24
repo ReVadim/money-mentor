@@ -17,15 +17,14 @@
         <input type="hidden" name="amount" data-amount>
 
         {% if mode == "income" %}
-        <input type="hidden" name="source" data-source-input>
-        <p class="calc-label">{{ t("calc.source") }}</p>
-        <div class="sources">
-            <button type="button" class="source-btn" data-source="card">
-                <span class="src-icon">💳</span> {{ t("calc.source_card") }}
+        <input type="hidden" name="source_id" data-source-input>
+        <p class="calc-label">{{ t("calc.source") }} <span class="muted-inline">({{ t("calc.source_optional") }})</span></p>
+        <div class="sources" data-sources>
+            {% for s in sources %}
+            <button type="button" class="source-btn" data-source-id="{{ s["id"] }}">
+                <span class="src-icon">{{ s["icon"] }}</span> {{ s["short_name"] }}
             </button>
-            <button type="button" class="source-btn" data-source="yandex">
-                <span class="src-icon src-yandex">Я</span> {{ t("calc.source_yandex") }}
-            </button>
+            {% endfor %}
         </div>
         {% endif %}
 
@@ -38,9 +37,14 @@
             <button type="button" class="key key-action" data-action="backspace">⌫</button>
         </div>
 
-        <button type="submit" class="btn-primary" data-submit disabled>
-            {{ t("calc.submit") }}
-        </button>
+        <div class="calc-actions">
+            {% if mode == "income" %}
+            <a href="/add/source" class="source-add" title="{{ t("sources.add") }}" aria-label="{{ t("sources.add") }}">(+)</a>
+            {% endif %}
+            <button type="submit" class="btn-primary btn-submit" data-submit disabled>
+                {{ t("calc.submit") }}
+            </button>
+        </div>
     </form>
 
     <p class="auth-alt">{{ home_link() }}</p>

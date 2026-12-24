@@ -19,11 +19,21 @@ def add_transaction(
     source: str = "",
     note: str = "",
     fixed_payment_id: int | None = None,
+    income_source_id: int | None = None,
 ) -> int:
     cursor = conn.execute(
         "INSERT INTO transactions "
-        "(user_id, type, amount, source, note, occurred_on, fixed_payment_id) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (user_id, type_, amount, source, note, occurred_on.isoformat(), fixed_payment_id),
+        "(user_id, type, amount, source, note, occurred_on, fixed_payment_id, income_source_id) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            user_id,
+            type_,
+            amount,
+            source,
+            note,
+            occurred_on.isoformat(),
+            fixed_payment_id,
+            income_source_id,
+        ),
     )
     return cursor.lastrowid

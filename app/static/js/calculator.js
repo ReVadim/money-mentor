@@ -8,19 +8,19 @@
     const hidden = root.querySelector("[data-amount]");
     const hiddenSource = root.querySelector("[data-source-input]");
     const submit = root.querySelector("[data-submit]");
-    const sourceButtons = Array.from(root.querySelectorAll("[data-source]"));
+    const sourceButtons = Array.from(root.querySelectorAll("[data-source-id]"));
     const maxLen = 9;
     let value = "";
-    let source = "";
+    let sourceId = "";
 
     function render() {
         display.textContent = value === "" ? "0" : Number(value).toLocaleString("ru-RU");
         hidden.value = value;
-        if (hiddenSource) hiddenSource.value = source;
+        if (hiddenSource) hiddenSource.value = sourceId;
         const hasValue = value !== "" && Number(value) > 0;
-        submit.disabled = root.dataset.mode === "income" ? !(hasValue && source) : !hasValue;
+        submit.disabled = !hasValue;
         sourceButtons.forEach((btn) => {
-            btn.classList.toggle("selected", btn.dataset.source === source);
+            btn.classList.toggle("selected", btn.dataset.sourceId === sourceId);
         });
     }
 
@@ -36,8 +36,8 @@
             value = value.slice(0, -1);
         } else if (btn.dataset.action === "clear") {
             value = "";
-        } else if (btn.dataset.source) {
-            source = source === btn.dataset.source ? "" : btn.dataset.source;
+        } else if (btn.dataset.sourceId) {
+            sourceId = sourceId === btn.dataset.sourceId ? "" : btn.dataset.sourceId;
         }
         render();
     });
