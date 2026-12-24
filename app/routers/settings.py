@@ -5,6 +5,7 @@ from ..config import TZ_CHOICES
 from ..deps import lang_from_request, require_user
 from ..i18n import SUPPORTED_LANGUAGES, translate
 from ..security import hash_password, verify_password
+from ..themes import THEMES, valid_time
 from .templates import templates
 
 router = APIRouter()
@@ -49,6 +50,9 @@ def update_settings(
     forecast_weeks: str = Form(""),
     language: str = Form(""),
     timezone: str = Form(""),
+    theme: str = Form(""),
+    theme_day_from: str = Form(""),
+    theme_day_to: str = Form(""),
 ):
     try:
         weeks = int(forecast_weeks)
@@ -57,12 +61,17 @@ def update_settings(
     valid_weeks = weeks in (1, 2, 3, 4)
     valid_lang = language in SUPPORTED_LANGUAGES
     valid_tz = timezone in TZ_CHOICES
-    if not (valid_weeks and valid_lang and valid_tz):
+    theme = theme or user["theme"]
+    theme_day_from = theme_day_from or user["theme_day_from"]
+    theme_day_to = theme_day_to or user["theme_day_to"]
+    valid_theme = theme in THEMES and valid_time(theme_day_from) and valid_time(theme_day_to)
+    if not (valid_weeks and valid_lang and valid_tz and valid_theme):
         return RedirectResponse("/settings?err=invalid", status_code=303)
     with request.app.state.db.connect() as conn:
         conn.execute(
-            "UPDATE users SET forecast_weeks = ?, language = ?, timezone = ? WHERE id = ?",
-            (weeks, language, timezone, user["id"]),
+            "UPDATE users SET forecast_weeks = ?, language = ?, timezone = ?,"
+            " theme = ?, theme_day_from = ?, theme_day_to = ? WHERE id = ?",
+            (weeks, language, timezone, theme, theme_day_from, theme_day_to, user["id"]),
         )
     response = RedirectResponse("/settings?saved=1", status_code=303)
     response.set_cookie("lang", language, max_age=SESSION_YEAR, samesite="lax")

@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="{{ lang }}">
+{% set th = theme_state(request) %}
+<html lang="{{ lang }}" data-theme="{{ th.theme }}" data-theme-mode="{{ th.mode }}"
+      data-day-from="{{ th.day_from }}" data-day-to="{{ th.day_to }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#10151c">
+    <meta name="theme-color" content="{{ '#f5f7fa' if th.theme == 'light' else '#10151c' }}">
     <title>{% block title %}Money Mentor{% endblock %}</title>
     <link rel="manifest" href="/static/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png">

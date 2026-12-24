@@ -1,0 +1,131 @@
+from datetime import time
+
+from app.themes import resolve_theme, valid_time
+
+
+def test_fixed_themes():
+    assert resolve_theme("dark", "07:00", "21:30", time(12, 0)) == "dark"
+    assert resolve_theme("light", "07:00", "21:30", time(23, 0)) == "light"
+
+
+def test_auto_day_window():
+    assert resolve_theme("auto", "07:00", "21:30", time(7, 0)) == "light"
+    assert resolve_theme("auto", "07:00", "21:30", time(12, 0)) == "light"
+    assert resolve_theme("auto", "07:00", "21:30", time(21, 29)) == "light"
+    assert resolve_theme("auto", "07:00", "21:30", time(21, 30)) == "dark"
+    assert resolve_theme("auto", "07:00", "21:30", time(6, 59)) == "dark"
+
+
+def test_auto_window_crosses_midnight():
+    assert resolve_theme("auto", "21:00", "06:00", time(22, 0)) == "light"
+    assert resolve_theme("auto", "21:00", "06:00", time(5, 59)) == "light"
+    assert resolve_theme("auto", "21:00", "06:00", time(6, 0)) == "dark"
+    assert resolve_theme("auto", "21:00", "06:00", time(12, 0)) == "dark"
+
+
+def test_auto_equal_times_is_dark():
+    assert resolve_theme("auto", "08:00", "08:00", time(12, 0)) == "dark"
+
+
+def test_unknown_theme_is_dark():
+    assert resolve_theme(None, "07:00", "21:30", time(12, 0)) == "dark"
+    assert resolve_theme("neon", "07:00", "21:30", time(12, 0)) == "dark"
+
+
+def test_valid_time():
+    assert valid_time("07:00")
+    assert valid_time("21:30")
+    assert valid_time("00:00")
+    assert not valid_time("24:00")
+    assert not valid_time("7:00")
+    assert not valid_time("")
+    assert not valid_time(None)
+
+
+def test_settings_page_has_theme_fields(auth_client):
+    page = auth_client.get("/settings").text
+    assert 'name="theme"' in page
+    assert 'name="theme_day_from"' in page
+    assert 'name="theme_day_to"' in page
+    assert 'value="dark" selected' in page
+
+
+def test_save_light_theme(auth_client):
+    resp = auth_client.post(
+        "/settings",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "light",
+            "theme_day_from": "08:00",
+            "theme_day_to": "20:00",
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    page = auth_client.get("/").text
+    assert 'data-theme="light"' in page
+    assert 'data-theme-mode="light"' in page
+
+
+def test_save_auto_theme(auth_client):
+    auth_client.post(
+        "/settings",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "auto",
+            "theme_day_from": "06:00",
+            "theme_day_to": "23:00",
+        },
+        follow_redirects=False,
+    )
+    page = auth_client.get("/").text
+    assert 'data-theme-mode="auto"' in page
+    assert 'data-day-from="06:00"' in page
+    assert 'data-day-to="23:00"' in page
+
+
+def test_invalid_time_rejected(auth_client):
+    resp = auth_client.post(
+        "/settings",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "auto",
+            "theme_day_from": "25:99",
+            "theme_day_to": "20:00",
+        },
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings?err=invalid"
+
+
+def test_invalid_theme_value_rejected(auth_client):
+    resp = auth_client.post(
+        "/settings",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "neon",
+            "theme_day_from": "07:00",
+            "theme_day_to": "21:30",
+        },
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings?err=invalid"
+
+
+def test_auth_page_is_dark(make_client):
+    page = make_client().get("/login").text
+    assert 'data-theme="dark"' in page
+    assert 'data-theme-mode="dark"' in page
+
+
+def test_offline_page_is_dark(make_client):
+    page = make_client().get("/offline").text
+    assert 'data-theme="dark"' in page

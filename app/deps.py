@@ -21,14 +21,20 @@ def destroy_session(db, token: str | None) -> None:
 
 
 def current_user(request: Request):
+    cached = getattr(request.state, "user", None)
+    if cached is not None:
+        return cached
     token = request.cookies.get(SESSION_COOKIE)
     if not token:
         return None
     with request.app.state.db.connect() as conn:
-        return conn.execute(
+        user = conn.execute(
             "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?",
             (token,),
         ).fetchone()
+    if user is not None:
+        request.state.user = user
+    return user
 
 
 def require_user(request: Request):

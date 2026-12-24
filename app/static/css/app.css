@@ -5,9 +5,27 @@
     --text: #e8edf4;
     --muted: #8b96a5;
     --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.12);
     --ok: #34d399;
     --warn: #fbbf24;
     --bad: #ef4444;
+}
+
+[data-theme="light"] {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --panel-edge: #d8e0e9;
+    --text: #172030;
+    --muted: #64707f;
+    --accent: #0e9f8f;
+    --accent-soft: rgba(14, 159, 143, 0.14);
+    --ok: #0f9d63;
+    --warn: #d98e0b;
+    --bad: #d94545;
+}
+
+[data-theme="light"] .frame-debt {
+    background: linear-gradient(180deg, #fbe4e4 0%, var(--panel) 55%);
 }
 
 * {
@@ -123,7 +141,7 @@ body {
 }
 
 .install-btn:hover {
-    background: rgba(45, 212, 191, 0.12);
+    background: var(--accent-soft);
 }
 
 .offline-card {
@@ -147,7 +165,7 @@ body {
 }
 
 .offline-retry:hover {
-    background: rgba(45, 212, 191, 0.12);
+    background: var(--accent-soft);
 }
 
 .app-main {

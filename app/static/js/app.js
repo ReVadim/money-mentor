@@ -2,6 +2,34 @@
 
 document.documentElement.dataset.js = "1";
 
+const root = document.documentElement;
+const metaTheme = document.querySelector('meta[name="theme-color"]');
+const THEME_COLORS = { dark: "#10151c", light: "#f5f7fa" };
+
+function applyAutoTheme() {
+    if (root.dataset.themeMode !== "auto") return;
+    const [fromH, fromM] = (root.dataset.dayFrom || "07:00").split(":").map(Number);
+    const [toH, toM] = (root.dataset.dayTo || "21:30").split(":").map(Number);
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const start = fromH * 60 + fromM;
+    const end = toH * 60 + toM;
+    let light;
+    if (start === end) {
+        light = false;
+    } else if (start < end) {
+        light = minutes >= start && minutes < end;
+    } else {
+        light = minutes >= start || minutes < end;
+    }
+    const theme = light ? "light" : "dark";
+    root.dataset.theme = theme;
+    if (metaTheme) metaTheme.content = THEME_COLORS[theme];
+}
+
+applyAutoTheme();
+setInterval(applyAutoTheme, 30000);
+
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
