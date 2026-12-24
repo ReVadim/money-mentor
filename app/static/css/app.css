@@ -101,6 +101,44 @@ body {
     background: var(--panel-edge);
 }
 
+.install-btn {
+    background: none;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.install-btn:hover {
+    background: rgba(45, 212, 191, 0.12);
+}
+
+.offline-card {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.offline-title {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.offline-retry {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 8px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.offline-retry:hover {
+    background: rgba(45, 212, 191, 0.12);
+}
+
 .app-main {
     flex: 1;
     padding: 16px;

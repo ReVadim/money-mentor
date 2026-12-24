@@ -74,6 +74,20 @@ def set_lang(code: str):
     return RedirectResponse(f"/?lang={code}", status_code=303)
 
 
+@router.get("/offline")
+def offline(request: Request):
+    lang = lang_from_request(request, None)
+    return templates.TemplateResponse(
+        request,
+        "offline.html",
+        {
+            "lang": lang,
+            "user": None,
+            "t": lambda key: translate(lang, key),
+        },
+    )
+
+
 @router.get("/healthz")
 def healthz():
     return {"status": "ok"}

@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import APP_VERSION, Settings
@@ -45,6 +46,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(forecast.router)
     app.include_router(settings_routes.router)
     app.include_router(admin.router)
+
+    @app.get("/sw.js")
+    def service_worker():
+        return FileResponse(
+            BASE_DIR / "app" / "static" / "js" / "sw.js",
+            media_type="application/javascript",
+            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+        )
+
     app.mount(
         "/static",
         StaticFiles(directory=BASE_DIR / "app" / "static"),

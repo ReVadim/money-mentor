@@ -99,6 +99,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "admin.reset_pw": "Сбросить",
         "admin.pw_reset_done": "Пароль сброшен, сессии пользователя завершены",
         "help.title": "Справка",
+        "offline.title": "Нет соединения",
+        "offline.text": (
+            "Приложение недоступно без интернета. Проверьте соединение и попробуйте ещё раз."
+        ),
+        "offline.retry": "Повторить",
+        "app.install": "Установить",
     },
     "en": {
         "app.subtitle": "Financial mentor",
@@ -195,6 +201,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "admin.reset_pw": "Reset",
         "admin.pw_reset_done": "Password reset, user sessions revoked",
         "help.title": "Help",
+        "offline.title": "You are offline",
+        "offline.text": (
+            "The app is unavailable without a connection. Check your network and try again."
+        ),
+        "offline.retry": "Retry",
+        "app.install": "Install",
     },
 }
 

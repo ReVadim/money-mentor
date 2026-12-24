@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#10151c">
     <title>{% block title %}Money Mentor{% endblock %}</title>
     <link rel="manifest" href="/static/manifest.webmanifest">
-    <link rel="icon" href="/static/icons/icon-192.png">
-    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
@@ -25,6 +25,7 @@
             {% if user %}
             <a href="/help" class="help-link" title="{{ t('nav.help') }}">?</a>
             <span class="user-badge">{{ user["login"] }}</span>
+            <button type="button" id="install-btn" class="install-btn" hidden>{{ t("app.install") }}</button>
             <form method="post" action="/logout">
                 <button type="submit" class="btn-link">{{ t("auth.logout") }}</button>
             </form>
@@ -37,11 +38,12 @@
     </main>
 
     {% if user %}
+    {% set path = request.url.path %}
     <nav class="app-nav">
-        <a href="/" class="active">{{ t("nav.balance") }}</a>
-        <a href="/forecast">{{ t("nav.forecast") }}</a>
-        <a href="/settings">{{ t("nav.settings") }}</a>
-        <a href="/help">{{ t("nav.help") }}</a>
+        <a href="/" class="{{ "active" if path == "/" else "" }}">{{ t("nav.balance") }}</a>
+        <a href="/forecast" class="{{ "active" if path.startswith("/forecast") else "" }}">{{ t("nav.forecast") }}</a>
+        <a href="/settings" class="{{ "active" if path.startswith("/settings") or path.startswith("/admin") else "" }}">{{ t("nav.settings") }}</a>
+        <a href="/help" class="{{ "active" if path.startswith("/help") else "" }}">{{ t("nav.help") }}</a>
     </nav>
     {% endif %}
 </div>
