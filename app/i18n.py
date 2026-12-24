@@ -102,6 +102,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "forecast.no_data": (
             "Статистики пока нет — прогноз заработает после первого полного месяца пополнений."
         ),
+        "history.title": "История операций",
+        "history.hint": "Все операции за период",
+        "history.filter_from": "С",
+        "history.filter_to": "по",
+        "history.show": "Показать",
+        "history.empty": "Операций за период нет.",
+        "history.type_income": "Пополнение",
+        "history.type_expense": "Расход",
+        "history.type_debit": "Списание",
+        "history.type_auto": "Автопоступление",
         "gauge.no_data": "нет данных",
         "settings.title": "Настройки",
         "settings.profile": "Основные настройки",
@@ -245,6 +255,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "forecast.no_data": (
             "No statistics yet — the forecast will work after the first full month of income."
         ),
+        "history.title": "Operation history",
+        "history.hint": "All operations in the period",
+        "history.filter_from": "From",
+        "history.filter_to": "to",
+        "history.show": "Show",
+        "history.empty": "No operations in this period.",
+        "history.type_income": "Income",
+        "history.type_expense": "Expense",
+        "history.type_debit": "Debit",
+        "history.type_auto": "Auto income",
         "gauge.no_data": "no data",
         "settings.title": "Settings",
         "settings.profile": "General settings",

@@ -42,6 +42,15 @@
     {% if not has_stats %}
     <p class="muted">{{ t("forecast.no_data") }}</p>
     {% endif %}
-    <p class="auth-alt">{{ home_link() }}</p>
 </section>
+
+<a class="card row-card" href="/history">
+    <span>
+        <span class="row-card-title">{{ t("history.title") }}</span>
+        <span class="muted">{{ t("history.hint") }}</span>
+    </span>
+    <span class="row-card-arrow">→</span>
+</a>
+
+<p class="auth-alt">{{ home_link() }}</p>
 {% endblock %}

@@ -403,6 +403,79 @@ body {
     accent-color: var(--accent);
 }
 
+.history-filter {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.history-filter label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.history-filter input {
+    background: var(--bg);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 7px 9px;
+    font-size: 13px;
+    color-scheme: dark;
+}
+
+[data-theme="light"] .history-filter input {
+    color-scheme: light;
+}
+
+.history-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--panel-edge);
+}
+
+.history-row:last-child {
+    border-bottom: none;
+}
+
+.history-date {
+    color: var(--muted);
+    font-size: 12px;
+    min-width: 56px;
+    white-space: nowrap;
+}
+
+.history-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.history-kind {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.history-amount {
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.history-plus {
+    color: var(--ok);
+}
+
 .auth-alt {
     margin-top: 14px;
     font-size: 13px;

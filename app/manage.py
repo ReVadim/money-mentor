@@ -95,6 +95,44 @@ def main() -> None:
                 ],
             )
             print(f"inserted {len(demo)} demo payments, month total: {sum(a for _, a in demo)}")
+            inserted = _seed_demo_incomes(conn, user["id"])
+            print(f"inserted {inserted} demo income transactions (3 months)")
+
+
+def _seed_demo_incomes(conn, user_id: int) -> int:
+    import random
+    from datetime import date, timedelta
+
+    rng = random.Random(42)
+    card_id = conn.execute(
+        "INSERT INTO income_sources (user_id, name, short_name, icon) VALUES (?, ?, ?, ?)",
+        (user_id, "Демо-карта", "Карта", "💳"),
+    ).lastrowid
+    salary_id = conn.execute(
+        "INSERT INTO income_sources (user_id, name, short_name, icon) VALUES (?, ?, ?, ?)",
+        (user_id, "Демо-зарплата", "Зарплата", "💼"),
+    ).lastrowid
+    today = date.today()
+    rows = []
+    for back in (3, 2, 1):
+        month = today.month - back
+        year = today.year
+        while month <= 0:
+            month += 12
+            year -= 1
+        salary_day = date(year, month, 5)
+        rows.append((salary_day, 85000, salary_id, "Зарплата"))
+        for _ in range(rng.randint(3, 6)):
+            day = salary_day + timedelta(days=rng.randint(1, 20))
+            if day >= today:
+                continue
+            rows.append((day, rng.choice([1500, 3000, 5000, 8000, 12000]), card_id, ""))
+    conn.executemany(
+        "INSERT INTO transactions (user_id, type, amount, note, occurred_on,"
+        " income_source_id) VALUES (?, 'income', ?, ?, ?, ?)",
+        [(user_id, amount, note, day.isoformat(), src) for day, amount, src, note in rows],
+    )
+    return len(rows)
 
 
 if __name__ == "__main__":

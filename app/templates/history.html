@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icons.html" import home_link with context %}
+
+{% block content %}
+<section class="card">
+    <h1 class="page-title">{{ t("history.title") }}</h1>
+
+    <form method="get" action="/history" class="history-filter">
+        <label>{{ t("history.filter_from") }}
+            <input type="date" name="from" value="{{ date_from }}">
+        </label>
+        <label>{{ t("history.filter_to") }}
+            <input type="date" name="to" value="{{ date_to }}">
+        </label>
+        <button type="submit" class="btn-small">{{ t("history.show") }}</button>
+    </form>
+
+    {% if items %}
+    <div class="pay-group" style="border-top: none">
+        {% for item in items %}
+        <div class="history-row">
+            <span class="history-date">{{ item.on | day_month(lang) }}</span>
+            <span class="history-main">
+                {% if item.source_icon %}<span class="src-icon">{{ item.source_icon }}</span>{% endif %}
+                <span class="history-kind">{{ t("history.type_" + item.kind) }}</span>
+                {% if item.source_short %}<span class="muted-inline">{{ item.source_short }}</span>{% endif %}
+                {% if item.note %}<span class="muted-inline">{{ item.note }}</span>{% endif %}
+            </span>
+            <span class="history-amount {{ 'history-plus' if item.type == 'income' else '' }}">
+                {{ "+" if item.type == "income" else "−" }} {{ item.amount | rub }}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">{{ t("history.empty") }}</p>
+    {% endif %}
+</section>
+
+<p class="auth-alt">{{ home_link() }}</p>
+{% endblock %}

@@ -1,12 +1,12 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import RedirectResponse
 
 from ..clock import local_today
 from ..config import APP_VERSION
 from ..debits import debited_today, run_for_user
-from ..deps import current_user, lang_from_request
+from ..deps import current_user, lang_from_request, require_user
 from ..forecast import build_forecast, income_averages
 from ..i18n import HELP_SECTIONS, translate
 from ..indicators import state_for
@@ -88,6 +88,53 @@ def offline(request: Request):
             "lang": lang,
             "user": None,
             "t": lambda key: translate(lang, key),
+        },
+    )
+
+
+@router.get("/history")
+def history_page(
+    request: Request,
+    user=Depends(require_user),
+    date_from: str = Query(default="", alias="from"),
+    date_to: str = Query(default="", alias="to"),
+):
+    request.state.user = user
+    lang = lang_from_request(request, None)
+    today = local_today(user["timezone"])
+    default_from = today - timedelta(days=29)
+    try:
+        date_from_parsed = date.fromisoformat(date_from) if date_from else default_from
+    except ValueError:
+        date_from_parsed = default_from
+    try:
+        date_to_parsed = date.fromisoformat(date_to) if date_to else today
+    except ValueError:
+        date_to_parsed = today
+    if date_from_parsed > date_to_parsed:
+        date_from_parsed, date_to_parsed = date_to_parsed, date_from_parsed
+    with request.app.state.db.connect() as conn:
+        rows = conn.execute(
+            "SELECT t.*, s.icon AS source_icon, s.short_name AS source_short "
+            "FROM transactions t LEFT JOIN income_sources s ON s.id = t.income_source_id "
+            "WHERE t.user_id = ? AND t.occurred_on >= ? AND t.occurred_on <= ? "
+            "ORDER BY t.occurred_on DESC, t.id DESC LIMIT 500",
+            (user["id"], date_from_parsed.isoformat(), date_to_parsed.isoformat()),
+        ).fetchall()
+    items = []
+    for row in rows:
+        kind = "auto" if row["auto_income_id"] else row["type"]
+        items.append({**dict(row), "kind": kind, "on": date.fromisoformat(row["occurred_on"])})
+    return templates.TemplateResponse(
+        request,
+        "history.html",
+        {
+            "lang": lang,
+            "user": user,
+            "t": lambda key: translate(lang, key),
+            "items": items,
+            "date_from": date_from_parsed.isoformat(),
+            "date_to": date_to_parsed.isoformat(),
         },
     )
 
