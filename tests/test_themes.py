@@ -48,6 +48,43 @@ def test_settings_page_has_theme_fields(auth_client):
     assert 'name="theme_day_from"' in page
     assert 'name="theme_day_to"' in page
     assert 'value="dark" selected' in page
+    assert ">Авто<" in page
+    assert "data-theme-times" in page
+    assert "data-theme-times hidden" in page
+
+
+def test_theme_times_visible_for_auto(auth_client):
+    auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "auto",
+            "theme_day_from": "07:00",
+            "theme_day_to": "21:30",
+        },
+        follow_redirects=False,
+    )
+    page = auth_client.get("/settings/profile").text
+    assert "data-theme-times" in page
+    assert "data-theme-times hidden" not in page
+
+
+def test_theme_window_to_before_from_rejected(auth_client):
+    resp = auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "auto",
+            "theme_day_from": "21:30",
+            "theme_day_to": "06:30",
+        },
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings/profile?err=invalid"
 
 
 def test_save_light_theme(auth_client):

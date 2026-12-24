@@ -12,6 +12,15 @@ def valid_time(value: str | None) -> bool:
     return bool(value and TIME_RE.match(value))
 
 
+def _minutes(value: str) -> int:
+    hours, minutes = value.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
+def valid_day_window(day_from: str | None, day_to: str | None) -> bool:
+    return valid_time(day_from) and valid_time(day_to) and _minutes(day_from) < _minutes(day_to)
+
+
 def _parse(value: str | None, fallback: time) -> time:
     if valid_time(value):
         hours, minutes = value.split(":")

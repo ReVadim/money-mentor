@@ -5,7 +5,7 @@ from ..config import TZ_CHOICES
 from ..deps import lang_from_request, require_user
 from ..i18n import SUPPORTED_LANGUAGES, translate
 from ..security import hash_password, verify_password
-from ..themes import THEMES, valid_time
+from ..themes import THEMES, valid_day_window, valid_time
 from .templates import templates
 
 router = APIRouter()
@@ -82,6 +82,8 @@ def update_profile(
     theme_day_from = theme_day_from or user["theme_day_from"]
     theme_day_to = theme_day_to or user["theme_day_to"]
     valid_theme = theme in THEMES and valid_time(theme_day_from) and valid_time(theme_day_to)
+    if theme == "auto" and not valid_day_window(theme_day_from, theme_day_to):
+        valid_theme = False
     if not (valid_weeks and valid_lang and valid_tz and valid_theme):
         return RedirectResponse("/settings/profile?err=invalid", status_code=303)
     with request.app.state.db.connect() as conn:

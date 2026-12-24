@@ -128,6 +128,10 @@ def test_seed_demo_cli(tmp_env, make_client):
             "SELECT COUNT(*) AS c FROM transactions WHERE type = 'income'"
         ).fetchone()["c"]
         sources = conn.execute("SELECT COUNT(*) AS c FROM income_sources").fetchone()["c"]
+        expenses = conn.execute(
+            "SELECT COUNT(*) AS c FROM transactions WHERE type = 'expense'"
+        ).fetchone()["c"]
     assert payments == 13
     assert incomes > 0
     assert sources == 2
+    assert expenses > 0

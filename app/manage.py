@@ -95,11 +95,11 @@ def main() -> None:
                 ],
             )
             print(f"inserted {len(demo)} demo payments, month total: {sum(a for _, a in demo)}")
-            inserted = _seed_demo_incomes(conn, user["id"])
-            print(f"inserted {inserted} demo income transactions (3 months)")
+            incomes, expenses = _seed_demo_history(conn, user["id"])
+            print(f"inserted {incomes} demo income and {expenses} demo expense transactions")
 
 
-def _seed_demo_incomes(conn, user_id: int) -> int:
+def _seed_demo_history(conn, user_id: int) -> tuple[int, int]:
     import random
     from datetime import date, timedelta
 
@@ -113,7 +113,8 @@ def _seed_demo_incomes(conn, user_id: int) -> int:
         (user_id, "Демо-зарплата", "Зарплата", "💼"),
     ).lastrowid
     today = date.today()
-    rows = []
+    incomes: list[tuple[date, int, int, str]] = []
+    expenses: list[tuple[date, int]] = []
     for back in (3, 2, 1):
         month = today.month - back
         year = today.year
@@ -121,18 +122,27 @@ def _seed_demo_incomes(conn, user_id: int) -> int:
             month += 12
             year -= 1
         salary_day = date(year, month, 5)
-        rows.append((salary_day, 85000, salary_id, "Зарплата"))
+        incomes.append((salary_day, 85000, salary_id, "Зарплата"))
         for _ in range(rng.randint(3, 6)):
             day = salary_day + timedelta(days=rng.randint(1, 20))
             if day >= today:
                 continue
-            rows.append((day, rng.choice([1500, 3000, 5000, 8000, 12000]), card_id, ""))
+            incomes.append((day, rng.choice([1500, 3000, 5000, 8000, 12000]), card_id, ""))
+        for _ in range(rng.randint(4, 7)):
+            day = date(year, month, rng.randint(2, 25))
+            if day >= today:
+                continue
+            expenses.append((day, rng.choice([800, 1500, 3000, 5000, 9000, 15000])))
     conn.executemany(
         "INSERT INTO transactions (user_id, type, amount, note, occurred_on,"
         " income_source_id) VALUES (?, 'income', ?, ?, ?, ?)",
-        [(user_id, amount, note, day.isoformat(), src) for day, amount, src, note in rows],
+        [(user_id, amount, note, day.isoformat(), src) for day, amount, src, note in incomes],
     )
-    return len(rows)
+    conn.executemany(
+        "INSERT INTO transactions (user_id, type, amount, occurred_on) VALUES (?, 'expense', ?, ?)",
+        [(user_id, amount, day.isoformat()) for day, amount in expenses],
+    )
+    return len(incomes), len(expenses)
 
 
 if __name__ == "__main__":

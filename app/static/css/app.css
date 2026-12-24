@@ -198,6 +198,9 @@ body {
 }
 
 .app-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
     display: flex;
     justify-content: space-around;
     padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
@@ -322,29 +325,14 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: none;
-    border: none;
+    color: var(--accent);
     min-height: 46px;
     text-decoration: none;
 }
 
-.source-add::before {
-    content: "+";
-    width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--accent);
-    border-radius: 50%;
-    color: var(--accent);
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1;
-}
-
-.source-add:hover::before {
+.source-add:hover {
     background: var(--accent-soft);
+    border-radius: 10px;
 }
 
 .icon-grid {
@@ -748,7 +736,15 @@ body {
 
 .pay-form .btn-primary {
     margin-top: 0;
-    flex: 1 1 100%;
+    flex: 0 0 auto;
+}
+
+.pay-form .pay-field {
+    flex: 1 1 90px;
+}
+
+.pay-form .pay-field-name {
+    flex: 2 1 130px;
 }
 
 .pay-bottom {

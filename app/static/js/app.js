@@ -30,6 +30,16 @@ function applyAutoTheme() {
 applyAutoTheme();
 setInterval(applyAutoTheme, 30000);
 
+const themeSelect = document.getElementById("theme");
+const themeTimes = document.querySelector("[data-theme-times]");
+if (themeSelect && themeTimes) {
+    const syncTimes = () => {
+        themeTimes.hidden = themeSelect.value !== "auto";
+    };
+    themeSelect.addEventListener("change", syncTimes);
+    syncTimes();
+}
+
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("/sw.js").catch(() => {});

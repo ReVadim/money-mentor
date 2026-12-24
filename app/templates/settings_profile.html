@@ -42,11 +42,13 @@
             <option value="auto" {% if user["theme"] == "auto" %}selected{% endif %}>{{ t("settings.theme_auto") }}</option>
         </select>
 
-        <label for="theme_day_from">{{ t("settings.theme_from") }}</label>
-        <input id="theme_day_from" name="theme_day_from" type="time" value="{{ user["theme_day_from"] }}">
+        <div data-theme-times {% if user["theme"] != "auto" %}hidden{% endif %}>
+            <label for="theme_day_from">{{ t("settings.theme_from") }}</label>
+            <input id="theme_day_from" name="theme_day_from" type="time" value="{{ user["theme_day_from"] }}">
 
-        <label for="theme_day_to">{{ t("settings.theme_to") }}</label>
-        <input id="theme_day_to" name="theme_day_to" type="time" value="{{ user["theme_day_to"] }}">
+            <label for="theme_day_to">{{ t("settings.theme_to") }}</label>
+            <input id="theme_day_to" name="theme_day_to" type="time" value="{{ user["theme_day_to"] }}">
+        </div>
 
         <button type="submit" class="btn-primary">{{ t("settings.save") }}</button>
     </form>
