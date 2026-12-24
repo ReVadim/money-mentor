@@ -20,31 +20,48 @@ ERR_KEYS = {
 }
 
 
-def _render(request: Request, lang: str, user, saved: str | None, error: str | None):
-    return templates.TemplateResponse(
-        request,
-        "settings.html",
-        {
-            "lang": lang,
-            "user": user,
-            "t": lambda key: translate(lang, key),
-            "tz_choices": TZ_CHOICES,
-            "languages": SUPPORTED_LANGUAGES,
-            "saved": saved,
-            "error": error,
-        },
-    )
+def _lang(request: Request) -> str:
+    return lang_from_request(request, None)
+
+
+def _ctx(request: Request, lang: str, user, extra: dict) -> dict:
+    return {
+        "lang": lang,
+        "user": user,
+        "t": lambda key: translate(lang, key),
+        **extra,
+    }
 
 
 @router.get("/settings")
-def settings_form(request: Request, user=Depends(require_user), saved: str = "", err: str = ""):
-    lang = lang_from_request(request, None)
+def settings_tiles(request: Request, user=Depends(require_user)):
+    lang = _lang(request)
+    return templates.TemplateResponse(request, "settings.html", _ctx(request, lang, user, {}))
+
+
+@router.get("/settings/profile")
+def profile_form(request: Request, user=Depends(require_user), saved: str = "", err: str = ""):
+    lang = _lang(request)
     error = translate(lang, ERR_KEYS[err]) if err in ERR_KEYS else None
-    return _render(request, lang, user, saved or None, error)
+    return templates.TemplateResponse(
+        request,
+        "settings_profile.html",
+        _ctx(
+            request,
+            lang,
+            user,
+            {
+                "tz_choices": TZ_CHOICES,
+                "languages": SUPPORTED_LANGUAGES,
+                "saved": saved,
+                "error": error,
+            },
+        ),
+    )
 
 
-@router.post("/settings")
-def update_settings(
+@router.post("/settings/profile")
+def update_profile(
     request: Request,
     user=Depends(require_user),
     forecast_weeks: str = Form(""),
@@ -66,16 +83,27 @@ def update_settings(
     theme_day_to = theme_day_to or user["theme_day_to"]
     valid_theme = theme in THEMES and valid_time(theme_day_from) and valid_time(theme_day_to)
     if not (valid_weeks and valid_lang and valid_tz and valid_theme):
-        return RedirectResponse("/settings?err=invalid", status_code=303)
+        return RedirectResponse("/settings/profile?err=invalid", status_code=303)
     with request.app.state.db.connect() as conn:
         conn.execute(
             "UPDATE users SET forecast_weeks = ?, language = ?, timezone = ?,"
             " theme = ?, theme_day_from = ?, theme_day_to = ? WHERE id = ?",
             (weeks, language, timezone, theme, theme_day_from, theme_day_to, user["id"]),
         )
-    response = RedirectResponse("/settings?saved=1", status_code=303)
+    response = RedirectResponse("/settings/profile?saved=1", status_code=303)
     response.set_cookie("lang", language, max_age=SESSION_YEAR, samesite="lax")
     return response
+
+
+@router.get("/settings/password")
+def password_form(request: Request, user=Depends(require_user), saved: str = "", err: str = ""):
+    lang = _lang(request)
+    error = translate(lang, ERR_KEYS[err]) if err in ERR_KEYS else None
+    return templates.TemplateResponse(
+        request,
+        "settings_password.html",
+        _ctx(request, lang, user, {"saved": saved, "error": error}),
+    )
 
 
 @router.post("/settings/password")
@@ -87,14 +115,14 @@ def change_password(
     confirm: str = Form(""),
 ):
     if not verify_password(current, user["password_hash"]):
-        return RedirectResponse("/settings?err=pw_current", status_code=303)
+        return RedirectResponse("/settings/password?err=pw_current", status_code=303)
     if len(new) < 6:
-        return RedirectResponse("/settings?err=pw_short", status_code=303)
+        return RedirectResponse("/settings/password?err=pw_short", status_code=303)
     if new != confirm:
-        return RedirectResponse("/settings?err=pw_mismatch", status_code=303)
+        return RedirectResponse("/settings/password?err=pw_mismatch", status_code=303)
     with request.app.state.db.connect() as conn:
         conn.execute(
             "UPDATE users SET password_hash = ? WHERE id = ?",
             (hash_password(new), user["id"]),
         )
-    return RedirectResponse("/settings?saved=pw", status_code=303)
+    return RedirectResponse("/settings/password?saved=pw", status_code=303)

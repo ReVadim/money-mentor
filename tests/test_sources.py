@@ -47,9 +47,7 @@ def test_income_foreign_source_rejected(make_client):
     with first.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('INV12345', 1)")
     second = make_client()
-    second.post(
-        "/register", data={"username": "bob", "password": "secret2", "invite": "INV12345"}
-    )
+    second.post("/register", data={"username": "bob", "password": "secret2", "invite": "INV12345"})
     resp = second.post(
         "/add", data={"amount": "100", "source_id": str(sid)}, follow_redirects=False
     )
@@ -134,7 +132,8 @@ def test_create_source_validation(auth_client):
     assert resp.headers["location"] == "/add/source?err=invalid"
 
     resp = auth_client.post(
-        "/add/source", data={"short_name": "ок", "name": "н" * 41, "icon": "💳"},
+        "/add/source",
+        data={"short_name": "ок", "name": "н" * 41, "icon": "💳"},
         follow_redirects=False,
     )
     assert resp.headers["location"] == "/add/source?err=invalid"

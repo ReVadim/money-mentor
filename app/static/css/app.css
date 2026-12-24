@@ -582,6 +582,43 @@ body {
     margin: 6px 0 10px;
 }
 
+.balance-split {
+    display: flex;
+    gap: 14px;
+    text-align: center;
+}
+
+.balance-left {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.balance-right {
+    flex: 1;
+    max-height: 176px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 1px solid var(--panel-edge);
+    padding-left: 12px;
+    text-align: left;
+}
+
+.balance-right::-webkit-scrollbar {
+    display: none;
+}
+
+.debit-line {
+    font-size: 13px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
 .upcoming {
     font-size: 14px;
     font-variant-numeric: tabular-nums;

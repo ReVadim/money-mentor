@@ -2,18 +2,21 @@
 
 {% block content %}
 <section class="card balance-card {{ state.frame }}">
-    <p class="balance-value" style="color: {{ state.color }}">
-        {%- if balance_value < 0 %}- {% endif %}{{ balance_value | abs | rub }}
-    </p>
-    {% if upcoming %}
-    <p class="upcoming {{ 'upcoming-red' if balance_value < upcoming[2] else 'upcoming-ok' }}">
-        {{ t("index.upcoming") }}: {{ "%02d" | format(upcoming[0].day) }} —
-        {{ upcoming[2] | rub }}
-        {%- if upcoming[1] | length > 1 %} · {{ upcoming[1] | length }}{% endif %}
-    </p>
-    {% else %}
-    <p class="muted">{{ t("index.no_upcoming") }}</p>
-    {% endif %}
+    <div class="balance-split">
+        <div class="balance-left">
+            <p class="balance-value" style="color: {{ state.color }}">
+                {%- if balance_value < 0 %}- {% endif %}{{ balance_value | abs | rub }}
+            </p>
+            {% if not entries %}
+            <p class="muted">{{ t("index.no_upcoming") }}</p>
+            {% endif %}
+        </div>
+        <div class="balance-right">
+            {% for e in entries %}
+            <p class="debit-line" style="color: {{ e.color }}">{{ e.date | day_month(lang) }} - {{ e.amount | rub }}</p>
+            {% endfor %}
+        </div>
+    </div>
     {% if balance_value < 0 %}
     <p class="debt-note">{{ t("index.debt") }}</p>
     {% endif %}
@@ -28,14 +31,6 @@
     <span>
         <span class="row-card-title">{{ t("index.forecast_link") }}</span>
         <span class="muted">{{ t("index.forecast_hint") }}</span>
-    </span>
-    <span class="row-card-arrow">→</span>
-</a>
-
-<a class="card row-card" href="/payments">
-    <span>
-        <span class="row-card-title">{{ t("index.payments_link") }}</span>
-        <span class="muted">{{ t("index.payments_hint") }}</span>
     </span>
     <span class="row-card-arrow">→</span>
 </a>

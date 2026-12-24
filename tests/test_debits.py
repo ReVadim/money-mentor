@@ -124,21 +124,25 @@ def test_debited_today_hides_today_payment(auth_client):
 
     page = auth_client.get("/").text
     assert "- 2 000 ₽" in page
-    assert "Ближайшее списание" in page
-    assert "1 000 ₽" in page
+    assert "Константных платежей пока нет" in page
+    assert "1 000 ₽" not in page
 
     with db.connect() as conn:
         assert debited_today(conn, 1, today)
 
 
 def test_index_after_debit_shows_next_month(auth_client):
+    import pytest
+
     today = date.today()
+    if min(today.day + 5, 28) <= today.day:
+        pytest.skip("clamped day falls back onto today near month end")
     db = auth_client.app.state.db
     with db.connect() as conn:
         add_fixed(conn, 1, today.day, 1000)
         catch_up(conn, 1, today)
         add_fixed(conn, 1, min(today.day + 5, 28), 2000)
     page = auth_client.get("/").text
-    assert "Ближайшее списание" in page
-    assert "2 000 ₽" in page
+    assert "debit-line" in page
+    assert "- 2 000 ₽" in page
     assert "1 000 ₽" not in page

@@ -43,7 +43,7 @@ def test_valid_time():
 
 
 def test_settings_page_has_theme_fields(auth_client):
-    page = auth_client.get("/settings").text
+    page = auth_client.get("/settings/profile").text
     assert 'name="theme"' in page
     assert 'name="theme_day_from"' in page
     assert 'name="theme_day_to"' in page
@@ -52,7 +52,7 @@ def test_settings_page_has_theme_fields(auth_client):
 
 def test_save_light_theme(auth_client):
     resp = auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={
             "forecast_weeks": "2",
             "language": "ru",
@@ -71,7 +71,7 @@ def test_save_light_theme(auth_client):
 
 def test_save_auto_theme(auth_client):
     auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={
             "forecast_weeks": "2",
             "language": "ru",
@@ -90,7 +90,7 @@ def test_save_auto_theme(auth_client):
 
 def test_invalid_time_rejected(auth_client):
     resp = auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={
             "forecast_weeks": "2",
             "language": "ru",
@@ -101,12 +101,12 @@ def test_invalid_time_rejected(auth_client):
         },
         follow_redirects=False,
     )
-    assert resp.headers["location"] == "/settings?err=invalid"
+    assert resp.headers["location"] == "/settings/profile?err=invalid"
 
 
 def test_invalid_theme_value_rejected(auth_client):
     resp = auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={
             "forecast_weeks": "2",
             "language": "ru",
@@ -117,7 +117,7 @@ def test_invalid_theme_value_rejected(auth_client):
         },
         follow_redirects=False,
     )
-    assert resp.headers["location"] == "/settings?err=invalid"
+    assert resp.headers["location"] == "/settings/profile?err=invalid"
 
 
 def test_auth_page_is_dark(make_client):

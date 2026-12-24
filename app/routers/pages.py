@@ -7,6 +7,7 @@ from ..clock import local_today
 from ..config import APP_VERSION
 from ..debits import catch_up, debited_today
 from ..deps import current_user, lang_from_request
+from ..forecast import build_forecast, income_averages
 from ..i18n import HELP_SECTIONS, translate
 from ..indicators import state_for
 from ..ledger import balance
@@ -42,12 +43,15 @@ def index(request: Request, lang: str | None = Query(default=None)):
     current = lang_from_request(request, lang)
     db = request.app.state.db
     today = local_today(user["timezone"])
+    weeks = user["forecast_weeks"]
     with db.connect() as conn:
         catch_up(conn, user["id"], today)
         balance_value = balance(conn, user["id"])
         debited = debited_today(conn, user["id"], today)
-        upcoming_start = today + timedelta(days=1) if debited else today
-        upcoming = next_payment(conn, user["id"], upcoming_start)
+        start = today + timedelta(days=1) if debited else today
+        averages = income_averages(conn, user["id"], today)
+        entries, _ = build_forecast(conn, user["id"], balance_value, start, weeks, averages)
+        upcoming = next_payment(conn, user["id"], start)
 
     upcoming_total = upcoming[2] if upcoming else None
     state = state_for(balance_value, upcoming_total)
@@ -61,7 +65,7 @@ def index(request: Request, lang: str | None = Query(default=None)):
             "version": APP_VERSION,
             "balance_value": balance_value,
             "state": state,
-            "upcoming": upcoming,
+            "entries": entries,
         },
     )
     if lang and lang != request.cookies.get("lang"):

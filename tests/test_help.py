@@ -15,7 +15,7 @@ def test_help_page_russian(auth_client):
 
 def test_help_page_english(auth_client):
     auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={"forecast_weeks": "2", "language": "en", "timezone": "Europe/Moscow"},
     )
     page = auth_client.get("/help").text

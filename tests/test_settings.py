@@ -6,27 +6,35 @@ def login_as(client, username, password):
 
 
 def test_settings_requires_auth(make_client):
-    resp = make_client().get("/settings", follow_redirects=False)
+    resp = make_client().get("/settings/profile", follow_redirects=False)
     assert resp.status_code == 303
     assert resp.headers["location"] == "/login"
 
 
 def test_settings_page_shows_values(auth_client):
-    page = auth_client.get("/settings").text
+    page = auth_client.get("/settings/profile").text
     assert 'value="2" selected' in page
     assert "Europe/Moscow" in page
-    assert "Смена пароля" in page
+    assert 'name="theme"' in page
+
+    tiles = auth_client.get("/settings").text
+    assert "Смена пароля" in tiles
+    assert "Константные платежи" in tiles
+    assert 'href="/settings/profile"' in tiles
+
+    password_page = auth_client.get("/settings/password").text
+    assert "Текущий пароль" in password_page
 
 
 def test_update_settings(auth_client):
     resp = auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={"forecast_weeks": "1", "language": "en", "timezone": "Asia/Vladivostok"},
         follow_redirects=False,
     )
     assert resp.status_code == 303
     assert resp.cookies["lang"] == "en"
-    page = auth_client.get("/settings").text
+    page = auth_client.get("/settings/profile").text
     assert 'value="1" selected' in page
     assert "Asia/Vladivostok" in page
     with auth_client.app.state.db.connect() as conn:
@@ -42,12 +50,12 @@ def test_update_settings(auth_client):
 
 def test_update_settings_invalid(auth_client):
     resp = auth_client.post(
-        "/settings",
+        "/settings/profile",
         data={"forecast_weeks": "9", "language": "de", "timezone": "Mars/Olympus"},
         follow_redirects=False,
     )
-    assert resp.headers["location"] == "/settings?err=invalid"
-    page = auth_client.get("/settings?err=invalid").text
+    assert resp.headers["location"] == "/settings/profile?err=invalid"
+    page = auth_client.get("/settings/profile?err=invalid").text
     assert "Проверьте значения" in page
 
 
@@ -57,21 +65,21 @@ def test_change_password_flow(auth_client):
         data={"current": "wrong", "new": "newpass1", "confirm": "newpass1"},
         follow_redirects=False,
     )
-    assert resp.headers["location"] == "/settings?err=pw_current"
+    assert resp.headers["location"] == "/settings/password?err=pw_current"
 
     resp = auth_client.post(
         "/settings/password",
         data={"current": "secret1", "new": "newpass1", "confirm": "other"},
         follow_redirects=False,
     )
-    assert resp.headers["location"] == "/settings?err=pw_mismatch"
+    assert resp.headers["location"] == "/settings/password?err=pw_mismatch"
 
     resp = auth_client.post(
         "/settings/password",
         data={"current": "secret1", "new": "newpass1", "confirm": "newpass1"},
         follow_redirects=False,
     )
-    assert resp.headers["location"] == "/settings?saved=pw"
+    assert resp.headers["location"] == "/settings/password?saved=pw"
 
     client = auth_client
     client.post("/logout", follow_redirects=False)
