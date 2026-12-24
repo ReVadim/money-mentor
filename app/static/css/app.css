@@ -764,13 +764,14 @@ body {
     margin-bottom: 4px;
 }
 
-.pay-field input {
+.pay-field input,
+.pay-field select {
     background: var(--bg);
     border: 1px solid var(--panel-edge);
     border-radius: 8px;
     color: var(--text);
     font-size: 15px;
-    padding: 8px 10px;
+    padding: 10px 12px;
     outline: none;
     width: 100%;
 }
@@ -780,7 +781,8 @@ body {
     min-width: 160px;
 }
 
-.pay-field input:focus {
+.pay-field input:focus,
+.pay-field select:focus {
     border-color: var(--accent);
 }
 
