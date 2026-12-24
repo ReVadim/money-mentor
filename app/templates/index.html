@@ -2,7 +2,6 @@
 
 {% block content %}
 <section class="card balance-card {{ state.frame }}">
-    <p class="balance-label">{{ t("index.balance") }}</p>
     <p class="balance-value" style="color: {{ state.color }}">
         {%- if balance_value < 0 %}- {% endif %}{{ balance_value | abs | rub }}
     </p>

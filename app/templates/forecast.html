@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import home_link with context %}
 
 {% block content %}
 <section class="card">
@@ -41,6 +42,6 @@
     {% if not has_stats %}
     <p class="muted">{{ t("forecast.no_data") }}</p>
     {% endif %}
-    <p class="auth-alt"><a href="/">← {{ t("nav.balance") }}</a></p>
+    <p class="auth-alt">{{ home_link() }}</p>
 </section>
 {% endblock %}

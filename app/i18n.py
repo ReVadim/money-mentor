@@ -4,7 +4,8 @@ DEFAULT_LANGUAGE = "ru"
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "ru": {
         "app.subtitle": "Финансовый наставник",
-        "nav.balance": "Остаток",
+        "nav.balance": "Баланс",
+        "nav.home": "На главную",
         "nav.forecast": "Прогноз",
         "nav.settings": "Настройки",
         "nav.help": "Справка",
@@ -43,7 +44,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "payments.empty": "Платежей пока нет. Добавьте первый константный платёж.",
         "payments.error_day": "День должен быть числом от 1 до 31.",
         "payments.error_amount": "Сумма должна быть положительным числом.",
-        "index.balance": "Остаток на счете",
         "index.upcoming": "Ближайшее списание",
         "index.no_upcoming": "Константных платежей пока нет",
         "index.debt": "Задолженность: не хватает средств",
@@ -109,6 +109,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
         "app.subtitle": "Financial mentor",
         "nav.balance": "Balance",
+        "nav.home": "Home",
         "nav.forecast": "Forecast",
         "nav.settings": "Settings",
         "nav.help": "Help",
@@ -145,7 +146,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "payments.empty": "No payments yet. Add your first fixed payment.",
         "payments.error_day": "Day must be a number from 1 to 31.",
         "payments.error_amount": "Amount must be a positive number.",
-        "index.balance": "Balance",
         "index.upcoming": "Next debit",
         "index.no_upcoming": "No fixed payments yet",
         "index.debt": "Debt: insufficient funds",

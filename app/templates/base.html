@@ -14,8 +14,12 @@
 <div class="app-frame">
     <header class="app-header">
         <div class="brand">
+            {% if user %}
+            <span class="brand-logo">M<span>M</span></span>
+            {% else %}
             <span class="brand-name">Money Mentor</span>
             <span class="brand-sub">{{ t("app.subtitle") }}</span>
+            {% endif %}
         </div>
         <nav class="header-nav">
             <span class="lang-switch">

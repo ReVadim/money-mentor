@@ -58,6 +58,17 @@ body {
     letter-spacing: 0.5px;
 }
 
+.brand-logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--accent);
+}
+
+.brand-logo span {
+    color: var(--text);
+}
+
 .brand-sub {
     font-size: 12px;
     color: var(--muted);
@@ -255,6 +266,22 @@ body {
     color: var(--muted);
 }
 
+.home-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--panel-edge);
+    background: var(--panel);
+    color: var(--muted);
+}
+
+.home-link:hover {
+    color: var(--accent);
+}
+
 .error {
     color: var(--bad);
     font-size: 14px;
@@ -431,13 +458,6 @@ body {
 .balance-card {
     text-align: center;
     padding: 28px 20px;
-}
-
-.balance-label {
-    color: var(--muted);
-    font-size: 14px;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
 }
 
 .balance-value {
