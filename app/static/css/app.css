@@ -405,6 +405,35 @@ body {
     margin: 6px 0 4px;
 }
 
+.ai-row {
+    display: flex;
+    gap: 10px;
+}
+
+.ai-row .pay-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.ai-row .pay-field-source {
+    flex: 1.5;
+}
+
+.ai-modes {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+#ai-day:disabled,
+.wd-check input:disabled {
+    opacity: 0.45;
+}
+
+.wd-check:has(input:disabled) {
+    opacity: 0.45;
+}
+
 .wd-grid {
     display: flex;
     flex-wrap: wrap;

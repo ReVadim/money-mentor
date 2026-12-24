@@ -9,41 +9,46 @@
     <p class="error">{{ error }}</p>
     {% endif %}
 
-    <form class="pay-form pay-form-col" method="post" action="/auto-income/{{ row.id }}/edit">
+    <form class="pay-form pay-form-col" method="post" action="/auto-income/{{ row.id }}/edit"
+          data-schedule-form>
         <div class="pay-field">
             <label for="ai-name">{{ t("auto_income.name") }}</label>
             <input id="ai-name" name="name" type="text" maxlength="60" value="{{ row.name }}">
         </div>
-        <div class="pay-field">
-            <label for="ai-amount">{{ t("auto_income.amount") }}</label>
-            <input id="ai-amount" name="amount" type="number" min="1" inputmode="numeric"
-                   value="{{ row.amount }}" required>
-        </div>
-        <div class="pay-field">
-            <label for="ai-source">{{ t("auto_income.source") }}</label>
-            <select id="ai-source" name="source_id">
-                <option value="">{{ t("auto_income.no_source") }}</option>
-                {% for s in sources %}
-                <option value="{{ s.id }}" {% if row.income_source_id == s.id %}selected{% endif %}>
-                    {{ s.icon }} {{ s.short_name }}
-                </option>
-                {% endfor %}
-            </select>
+        <div class="ai-row">
+            <div class="pay-field">
+                <label for="ai-amount">{{ t("auto_income.amount") }}</label>
+                <input id="ai-amount" name="amount" type="number" min="1" inputmode="numeric"
+                       value="{{ row.amount }}" required>
+            </div>
+            <div class="pay-field pay-field-source">
+                <label for="ai-source">{{ t("auto_income.source") }}</label>
+                <select id="ai-source" name="source_id">
+                    <option value="">{{ t("auto_income.no_source") }}</option>
+                    {% for s in sources %}
+                    <option value="{{ s.id }}" {% if row.income_source_id == s.id %}selected{% endif %}>
+                        {{ s.icon }} {{ s.short_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
         </div>
         <div class="pay-field">
             <label>{{ t("auto_income.schedule") }}</label>
-            <label class="radio-line">
-                <input type="radio" name="schedule_mode" value="month"
-                       {% if row.day_of_month %}checked{% endif %}>
-                {{ t("auto_income.schedule_month") }}
-            </label>
+            <div class="ai-modes">
+                <label class="radio-line">
+                    <input type="radio" name="schedule_mode" value="month"
+                           {% if row.day_of_month %}checked{% endif %}>
+                    {{ t("auto_income.schedule_month") }}
+                </label>
+                <label class="radio-line">
+                    <input type="radio" name="schedule_mode" value="week"
+                           {% if not row.day_of_month %}checked{% endif %}>
+                    {{ t("auto_income.schedule_week") }}
+                </label>
+            </div>
             <input id="ai-day" name="day" type="number" min="1" max="31" inputmode="numeric"
                    value="{{ row.day_of_month or 1 }}">
-            <label class="radio-line">
-                <input type="radio" name="schedule_mode" value="week"
-                       {% if not row.day_of_month %}checked{% endif %}>
-                {{ t("auto_income.schedule_week") }}
-            </label>
             {% set picked = row.weekdays.split(",") if row.weekdays else [] %}
             <div class="wd-grid">
                 {% for label in [t("auto_income.wd_0"), t("auto_income.wd_1"), t("auto_income.wd_2"), t("auto_income.wd_3"), t("auto_income.wd_4"), t("auto_income.wd_5"), t("auto_income.wd_6")] %}

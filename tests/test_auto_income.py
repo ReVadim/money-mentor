@@ -247,3 +247,34 @@ def test_debits_catch_up_still_works(auth_client):
     with auth_client.app.state.db.connect() as conn:
         add_fixed(conn, 1, 15, 43200)
         assert debits_catch_up(conn, 1, date(2026, 12, 15)) == 2
+
+
+def test_income_form_layout(auth_client):
+    page = auth_client.get("/auto-income").text
+    assert "data-schedule-form" in page
+    assert 'class="ai-row"' in page
+    assert 'class="ai-modes"' in page
+    assert 'id="ai-amount"' in page
+    assert 'id="ai-source"' in page
+    assert 'id="ai-day"' in page
+
+
+def test_edit_form_layout(auth_client):
+    import re
+
+    auth_client.post(
+        "/auto-income",
+        data={
+            "name": "Зарплата",
+            "amount": "80000",
+            "source_id": "",
+            "schedule_mode": "week",
+            "weekdays": ["0"],
+        },
+        follow_redirects=False,
+    )
+    page = re.sub(r"\s+", " ", auth_client.get("/auto-income/1/edit").text)
+    assert "data-schedule-form" in page
+    assert 'class="ai-row"' in page
+    assert 'class="ai-modes"' in page
+    assert 'value="week" checked' in page

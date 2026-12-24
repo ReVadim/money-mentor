@@ -40,6 +40,22 @@ if (themeSelect && themeTimes) {
     syncTimes();
 }
 
+document.querySelectorAll("[data-schedule-form]").forEach((form) => {
+    const dayInput = form.querySelector("#ai-day");
+    const weekdayInputs = form.querySelectorAll("input[name=\"weekdays\"]");
+    const modeInputs = form.querySelectorAll("input[name=\"schedule_mode\"]");
+    if (!dayInput || !weekdayInputs.length || !modeInputs.length) return;
+    const sync = () => {
+        const mode = form.querySelector("input[name=\"schedule_mode\"]:checked").value;
+        dayInput.disabled = mode !== "month";
+        weekdayInputs.forEach((box) => {
+            box.disabled = mode !== "week";
+        });
+    };
+    modeInputs.forEach((radio) => radio.addEventListener("change", sync));
+    sync();
+});
+
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
