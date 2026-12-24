@@ -325,6 +325,7 @@ body {
     background: none;
     border: none;
     min-height: 46px;
+    text-decoration: none;
 }
 
 .source-add::before {
