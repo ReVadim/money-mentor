@@ -951,20 +951,22 @@ body {
     white-space: nowrap;
 }
 
-.calc-label {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 6px;
-}
-
 .sources {
     display: flex;
     gap: 10px;
     margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.sources::-webkit-scrollbar {
+    display: none;
 }
 
 .source-btn {
-    flex: 1;
+    flex: 1 0 auto;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     justify-content: center;

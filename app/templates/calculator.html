@@ -18,7 +18,6 @@
 
         {% if mode == "income" %}
         <input type="hidden" name="source_id" data-source-input>
-        <p class="calc-label">{{ t("calc.source") }}</p>
         <div class="sources" data-sources>
             {% for s in sources %}
             <button type="button" class="source-btn" data-source-id="{{ s["id"] }}">

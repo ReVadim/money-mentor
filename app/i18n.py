@@ -75,7 +75,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "index.debt": "Задолженность: не хватает средств",
         "calc.title_add": "Пополнение",
         "calc.title_minus": "Расход",
-        "calc.source": "Источник",
         "calc.submit": "Внести",
         "calc.close": "Закрыть",
         "calc.error_amount": "Введите сумму больше нуля.",
@@ -235,7 +234,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "index.debt": "Debt: insufficient funds",
         "calc.title_add": "Income",
         "calc.title_minus": "Expense",
-        "calc.source": "Source",
         "calc.submit": "Add",
         "calc.close": "Close",
         "calc.error_amount": "Amount must be greater than zero.",
@@ -340,27 +338,25 @@ HELP_SECTIONS: dict[str, list[dict]] = {
         {
             "title": "С чего начать",
             "items": [
-                "Зарегистрируйтесь — первый пользователь становится администратором, остальные входят по инвайт-кодам.",
                 "Откройте «Константные платежи» (Настройки → Константные платежи) и внесите обязательные ежемесячные списания: кредиты, абонементы, долговые платежи.",
-                "Каждое поступление денег вносите кнопкой «+». Источник — по желанию: свои источники (карта, зарплата, аренда…) создаются кнопкой «+» в круге на калькуляторе.",
+                "Поступление денег вносите кнопкой «+». По желанию можно указать источник поступления. Свои источники (карта, зарплата, аренда…) создаются отдельной кнопкой «+».",
                 "Главный экран показывает остаток и столбик предстоящих списаний с цветовой оценкой каждого платежа.",
             ],
         },
         {
             "title": "Константные платежи",
             "items": [
-                "Платёж — это день месяца и сумма. В один день можно добавить несколько платежей.",
+                "Платёж — это фиксированная сумма, списываемая автоматически в назначенный день месяца. В один день возможно указать несколько константных платежей.",
                 "Если в месяце нет такого дня (29, 30, 31), списание происходит в последний день месяца: 29, 30 и 31 февраля списываются 28-го.",
                 "Списания выполняются автоматически сразу после полуночи (00:01 по вашему часовому поясу).",
-                "После списания столбик на главном экране сдвигается: платеж уходит, следующий становится первым.",
+                "После списания столбик на главном экране обновляется: сегодняшний платеж уходит.",
             ],
         },
         {
             "title": "Пополнения и расходы",
             "items": [
-                "«+» — пополнение: введите сумму на калькуляторе и при желании выберите источник. Свои источники добавляются кнопкой «+» в круге; источник помогает статистике и прогнозу.",
-                "«−» — расход: просто вычитает сумму из остатка, источник не нужен.",
-                "На калькуляторе: C — очистить всё, ⌫ — стереть последнюю цифру, × — закрыть калькулятор.",
+                "«+» — пополнение: введите сумму и при желании выберите источник. Свои источники добавляются отдельно кнопкой «+»; источник помогает статистике и прогнозу.",
+                "«−» — расход: просто вычитает сумму из остатка.",
             ],
         },
         {
@@ -368,7 +364,7 @@ HELP_SECTIONS: dict[str, list[dict]] = {
             "items": [
                 "Зелёный платёж — средств на него точно хватит.",
                 "Не хватает — цвет сразу жёлтый и темнеет до красного по мере нехватки: небольшой дефицит — жёлтый, половина — оранжевый, вся сумма — красный.",
-                "Если деньги уже ушли в минус, следующие платежи — красные, и красный становится глубже с ростом долга.",
+                "Если деньги уже ушли в минус, следующие платежи — красные, и красный становится темнее с ростом долга.",
                 "Отрицательный баланс: цифры красные, экран темнеет, рамка становится красной — у вас задолженность.",
                 "Рамка экрана: зелёная — всё под контролем, жёлтая — есть риск, красная — средств явно не хватает.",
             ],
@@ -387,18 +383,17 @@ HELP_SECTIONS: dict[str, list[dict]] = {
         {
             "title": "Автопоступления и история",
             "items": [
-                "Автопоступления (Настройки → Автопоступления) — постоянные приходы: зарплата, аванс, аренда. Расписание — день месяца или дни недели.",
-                "Автопоступления зачисляются в 00:01 вместе со списаниями: сначала приход, затем списание.",
+                "Автопоступления (Настройки → Автопоступления) — постоянные приходы: зарплата, аванс, командировочные. Расписание — день месяца или дни недели.",
+                "Автопоступления зачисляются в 00:01 по вашему часовому поясу.",
                 "Название записи можно менять — история операций сохранит то название, которое было в день поступления.",
-                "«История операций» (кнопка на странице прогноза) показывает все операции за последние 30 дней; период можно менять фильтром «с/по».",
+                "«История операций» на странице прогноза показывает все операции списания и поступления средств за последние 30 дней; период можно менять фильтром «с/по».",
             ],
         },
         {
             "title": "Частые вопросы",
             "items": [
-                "Забыли пароль? Пароль сбрасывает администратор в админ-разделе (или CLI-командой reset-password на сервере). Данные при этом не теряются.",
-                "Почему платёж не списался сегодня? Платёж, добавленный в день списания, впервые срабатывает со следующего месяца.",
-                "Сервер был выключен? Все пропущенные списания и поступления досчитаются автоматически при запуске (до 40 дней назад).",
+                "Забыли пароль? Обратитесь к администратору — он сбросит пароль. Данные при этом не теряются.",
+                "Почему платёж не списался сегодня? Константный платёж, добавленный в день списания, впервые срабатывает со следующего месяца.",
                 "Данные хранятся на вашем сервере (SQLite). Делайте резервные копии папки data/.",
                 "Тема оформления: тёмная, светлая или авто — включение светлой по заданному времени дня (Настройки → Основные настройки).",
                 "Удалить аккаунт можно в Настройках — данные будут стёрты полностью и безвозвратно.",
@@ -409,27 +404,25 @@ HELP_SECTIONS: dict[str, list[dict]] = {
         {
             "title": "Getting started",
             "items": [
-                "Register — the first user becomes the administrator, everyone else joins via invite codes.",
                 "Open «Fixed payments» (Settings → Fixed payments) and add your mandatory monthly debits: loans, subscriptions, debt payments.",
-                "Enter every income with the «+» button. Sources are optional — create your own (card, salary, rent…) with the plus-in-circle button on the calculator.",
+                "Enter income with the «+» button. Optionally, you can specify the income source. Create your own sources (card, salary, rent…) with a separate «+» button.",
                 "The main screen shows your balance and the column of upcoming debits with a per-payment color estimate.",
             ],
         },
         {
             "title": "Fixed payments",
             "items": [
-                "A payment is a day of month plus an amount. Several payments can share one day.",
+                "A payment is a fixed amount debited automatically on its scheduled day of month. Several fixed payments can share one day.",
                 "If a month has no such day (29, 30, 31), the debit happens on the last day: Feb 29, 30 and 31 are all charged on the 28th.",
                 "Debits run automatically right after midnight (00:01 in your time zone).",
-                "After a debit the column on the main screen shifts up: the paid one goes away, the next one becomes first.",
+                "After a debit the column on the main screen updates: today's payment goes away.",
             ],
         },
         {
             "title": "Income and expenses",
             "items": [
-                "«+» is income: enter the amount on the calculator and optionally pick a source. Create your own sources with the plus-in-circle button; sources feed statistics and the forecast.",
-                "«−» is an expense: it simply subtracts the amount from the balance, no source needed.",
-                "Calculator keys: C clears everything, ⌫ erases the last digit, × closes the calculator.",
+                "«+» is income: enter the amount and optionally pick a source. Create your own sources separately with the «+» button; sources feed statistics and the forecast.",
+                "«−» is an expense: it simply subtracts the amount from the balance.",
             ],
         },
         {
@@ -437,7 +430,7 @@ HELP_SECTIONS: dict[str, list[dict]] = {
             "items": [
                 "Green payment — there is definitely enough money for it.",
                 "Shortage makes the color yellow right away and it darkens to red as the deficit grows: small deficit — yellow, half — orange, full amount — red.",
-                "Once the balance goes negative, following payments are red, and the red gets deeper as the debt grows.",
+                "Once the balance goes negative, following payments are red, and the red gets darker as the debt grows.",
                 "Negative balance: red digits, darkened screen, red frame — you are in debt.",
                 "Screen frame: green — under control, yellow — at risk, red — clearly not enough money.",
             ],
@@ -456,18 +449,17 @@ HELP_SECTIONS: dict[str, list[dict]] = {
         {
             "title": "Auto income and history",
             "items": [
-                "Auto income (Settings → Auto income) — recurring income: salary, advance, rent. Schedule it by day of month or by weekdays.",
-                "Auto income lands at 00:01 together with debits: income first, debits after.",
+                "Auto income (Settings → Auto income) — recurring income: salary, advance, travel allowance. Schedule it by day of month or by weekdays.",
+                "Auto income lands at 00:01 in your time zone.",
                 "You can rename a record any time — the operation history keeps the name it had on the day of the transaction.",
-                "«Operation history» (button on the forecast page) shows all operations for the last 30 days; change the period with the from/to filter.",
+                "«Operation history» on the forecast page shows all debits and income for the last 30 days; change the period with the from/to filter.",
             ],
         },
         {
             "title": "FAQ",
             "items": [
-                "Forgot your password? The administrator resets it in the admin panel (or via the reset-password CLI on the server). No data is lost.",
-                "Why wasn't a payment debited today? A payment created on its own debit day first triggers next month.",
-                "The server was down? All missed debits and income are caught up automatically on startup (up to 40 days back).",
+                "Forgot your password? Ask the administrator to reset it. No data is lost.",
+                "Why wasn't a payment debited today? A fixed payment created on its own debit day first triggers next month.",
                 "Data is stored on your own server (SQLite). Back up the data/ folder regularly.",
                 "Appearance theme: dark, light or auto — light switches on within the daytime window you set (Settings → General settings).",
                 "You can delete your account in Settings — all data is erased completely and irreversibly.",
