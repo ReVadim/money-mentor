@@ -165,4 +165,5 @@ def logout(request: Request):
     destroy_session(request.app.state.db, request.cookies.get(SESSION_COOKIE))
     response = RedirectResponse("/login", status_code=303)
     response.delete_cookie(SESSION_COOKIE)
+    response.headers["Clear-Site-Data"] = '"cache"'
     return response

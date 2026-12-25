@@ -54,3 +54,22 @@ def test_calculator_has_close_button(auth_client):
 def test_history_has_back_to_forecast(auth_client):
     page = auth_client.get("/history").text
     assert 'href="/forecast" class="back-link"' in page
+
+
+def test_pages_not_cacheable(make_client, auth_client):
+    for path in ("/login", "/register"):
+        assert "no-store" in make_client().get(path).headers["cache-control"]
+    for path in ("/", "/forecast", "/settings", "/help"):
+        assert "no-store" in auth_client.get(path).headers["cache-control"]
+    static_cache = auth_client.get("/static/css/app.css").headers.get("cache-control", "")
+    assert "no-store" not in static_cache
+
+
+def test_logout_clears_site_cache(make_client):
+    client = make_client()
+    resp = client.post(
+        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
+    )
+    assert resp.status_code == 303
+    resp = client.post("/logout", follow_redirects=False)
+    assert resp.headers["clear-site-data"] == '"cache"'
