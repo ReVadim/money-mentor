@@ -1,11 +1,16 @@
 import argparse
 import getpass
 import secrets
+import sqlite3
 import sys
+from datetime import datetime
+from pathlib import Path
 
 from .config import Settings
 from .db import Database
 from .security import hash_password
+
+BACKUP_KEEP = 14
 
 
 def main() -> None:
@@ -14,6 +19,7 @@ def main() -> None:
     sub.add_parser("init-db", help="create database and apply migrations")
     sub.add_parser("list-users", help="list registered users")
     sub.add_parser("create-invite", help="generate a registration invite code")
+    sub.add_parser("backup", help="create a timestamped SQLite backup copy")
     reset = sub.add_parser("reset-password", help="set a new password for a user")
     reset.add_argument("login")
     reset.add_argument("--password", default=None, help="new password (prompted if omitted)")
@@ -27,6 +33,10 @@ def main() -> None:
 
     if args.command == "init-db":
         print(f"database ready: {settings.db_path}")
+        return
+
+    if args.command == "backup":
+        print(f"backup written: {_backup(settings.data_dir, settings.db_path)}")
         return
 
     with db.connect() as conn:
@@ -97,6 +107,27 @@ def main() -> None:
             print(f"inserted {len(demo)} demo payments, month total: {sum(a for _, a in demo)}")
             incomes, expenses = _seed_demo_history(conn, user["id"])
             print(f"inserted {incomes} demo income and {expenses} demo expense transactions")
+
+
+def _backup(data_dir: Path, db_path: Path) -> Path:
+    backup_dir = data_dir / "backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    target = backup_dir / f"app-{stamp}.db"
+    counter = 1
+    while target.exists():
+        counter += 1
+        target = backup_dir / f"app-{stamp}-{counter}.db"
+    src = sqlite3.connect(db_path)
+    dst = sqlite3.connect(target)
+    try:
+        src.backup(dst)
+    finally:
+        src.close()
+        dst.close()
+    for old in sorted(backup_dir.glob("app-*.db"))[:-BACKUP_KEEP]:
+        old.unlink(missing_ok=True)
+    return target
 
 
 def _seed_demo_history(conn, user_id: int) -> tuple[int, int]:

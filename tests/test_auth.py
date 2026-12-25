@@ -1,5 +1,8 @@
+import sqlite3
+
 from fastapi.testclient import TestClient
 
+from app.manage import BACKUP_KEEP
 from app.manage import main as manage_main
 
 
@@ -145,6 +148,29 @@ def test_cli_invite_and_reset(make_client, tmp_env, monkeypatch, capsys):
     with client.app.state.db.connect() as conn:
         sessions_left = conn.execute("SELECT COUNT(*) AS c FROM sessions").fetchone()["c"]
     assert sessions_left == 0
+
+
+def test_cli_backup(make_client, tmp_env, monkeypatch, capsys):
+    client = make_client()
+    register_first(client)
+
+    monkeypatch.setattr("sys.argv", ["manage.py", "backup"])
+    manage_main()
+    assert "backup written" in capsys.readouterr().out
+
+    backups = sorted((tmp_env / "backups").glob("app-*.db"))
+    assert len(backups) == 1
+    conn = sqlite3.connect(backups[0])
+    try:
+        users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    finally:
+        conn.close()
+    assert users == 1
+
+    for _ in range(BACKUP_KEEP):
+        manage_main()
+    backups = sorted((tmp_env / "backups").glob("app-*.db"))
+    assert len(backups) == BACKUP_KEEP
 
     resp = client.post("/login", data={"username": "owner", "password": "newpass1"})
     assert resp.status_code == 200

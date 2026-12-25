@@ -73,17 +73,86 @@ python -m app.manage reset-password <login>   # revoke sessions too
 
 ## Production deployment (VPS)
 
-```bash
-git clone git@github.com:ReVadim/money-mentor.git
-cd money-mentor
-cp .env.example .env        # set domain, timezone and secrets
+Requirements: a VPS with Docker, ports **80** (HTTP) and **8443** (HTTPS) free.
+HTTPS lives on 8443 rather than 443 because many VPS boxes keep 443 busy with
+other services; change `HTTPS_PORT` in `.env` if yours is free.
 
-docker compose up -d        # app + nginx + certbot (HTTPS)
+### 1. Start (HTTP, no domain needed)
+
+```bash
+git clone https://github.com/ReVadim/money-mentor.git
+cd money-mentor
+
+cp .env.example .env
+# generate a secret: python3 -c 'import secrets; print(secrets.token_hex(32))'
+# put it into APP_SECRET_KEY in .env
+
+docker compose up -d --build
 ```
 
-- nginx serves the app and terminates TLS (certificates issued/renewed by certbot)
-- SQLite data lives in a mounted `data/` volume — back it up regularly
-- The container restarts automatically and catches up on missed 00:01 debits
+Open `http://<vps-ip>/` — the first registered user becomes the admin.
+More users join via invite codes (admin panel, or
+`docker compose exec app python -m app.manage create-invite`).
+
+### 2. Add HTTPS once you have a domain
+
+Point an A record of your domain to the VPS IP. Certificate issuance needs
+nginx serving the ACME webroot on :80, so switch in two steps.
+
+Step 1 — in `.env` set `DOMAIN` and run certbot alongside the HTTP nginx:
+
+```env
+DOMAIN=money.example.com
+COMPOSE_PROFILES=tls
+NGINX_CONF=http
+```
+
+```bash
+docker compose up -d
+docker compose run --rm certbot \
+    certonly --webroot -w /var/www/certbot -d $DOMAIN \
+    --agree-tos -m you@example.com --no-eff-email
+```
+
+Step 2 — flip nginx to TLS and enable secure cookies in `.env`:
+
+```env
+NGINX_CONF=tls
+APP_COOKIE_SECURE=1
+```
+
+```bash
+docker compose up -d
+```
+
+- HTTP redirects to `https://<domain>:8443`
+- certbot renews every 12 h, nginx reloads certificates every 6 h
+
+### 3. Backups
+
+The SQLite database lives in the mounted `data/` folder. The app ships a
+safe (online, via the SQLite backup API) backup command that keeps the last
+14 copies in `data/backups/`:
+
+```bash
+./deploy/backup.sh          # = docker compose exec -T app python -m app.manage backup
+```
+
+Run it nightly from cron on the host:
+
+```cron
+0 3 * * * cd /opt/money-mentor && ./deploy/backup.sh >> data/backups/backup.log 2>&1
+```
+
+### 4. Updates
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+On start the app applies pending migrations and catches up on missed 00:01
+debits and auto income (up to 40 days back).
 
 ## License
 
