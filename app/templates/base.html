@@ -10,7 +10,7 @@
     <link rel="manifest" href="/static/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png">
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/static/css/app.css">
+    <link rel="stylesheet" href="/static/css/app.css?v={{ static_version }}">
 </head>
 <body>
 <div class="app-frame">
@@ -63,6 +63,6 @@
     </nav>
     {% endif %}
 </div>
-{% block scripts %}<script src="/static/js/app.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/js/app.js?v={{ static_version }}" defer></script>{% endblock %}
 </body>
 </html>

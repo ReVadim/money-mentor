@@ -2,6 +2,7 @@ from datetime import date
 
 from fastapi.templating import Jinja2Templates
 
+from ..config import STATIC_VERSION
 from ..themes import empty_theme_state, theme_state
 
 RU_MONTHS = (
@@ -105,3 +106,4 @@ templates.env.filters["rub"] = rub
 templates.env.filters["day_month"] = day_month
 templates.env.filters["fmt_date"] = format_date
 templates.env.globals["theme_state"] = theme_ctx
+templates.env.globals["static_version"] = STATIC_VERSION

@@ -30,7 +30,10 @@ def test_main_shows_current_date_in_left_column(auth_client):
     expected = format_date(today, "long", "ru")
     assert f'>{expected}</button>' in page
     assert 'data-calendar-toggle' in page
+    assert '<div class="balance-divider"></div>' in page
     assert page.index("balance-date-wrap") < page.index("balance-value")
+    assert '<link rel="stylesheet" href="/static/css/app.css?v=9">' in page
+    assert '<script src="/static/js/app.js?v=9" defer></script>' in page
     assert "/calendar" not in page
     assert 'type="date"' not in page
     assert "data-date-picker" not in page

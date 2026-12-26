@@ -3,7 +3,7 @@
 {% block content %}
 <section class="card balance-card {{ state.frame }}">
     <div class="balance-split">
-        <div class="balance-left">
+        <div class="balance-left{% if user['date_format'] == 'none' %} no-date{% endif %}">
             {% if user["date_format"] != "none" %}
             <div class="balance-date-wrap" data-calendar
                  data-months="{{ months | join('|') }}"
@@ -12,6 +12,7 @@
                 <button type="button" class="balance-date" data-calendar-toggle
                         aria-haspopup="true" aria-expanded="false"
                         style="background: transparent; border: none; padding: 0;">{{ today | fmt_date(user["date_format"], lang) }}</button>
+                <div class="balance-divider"></div>
                 <div class="calendar-pop" data-calendar-pop hidden>
                     <div class="cal-head">
                         <button type="button" class="cal-nav" data-calendar-prev aria-label="‹">‹</button>
