@@ -6,13 +6,10 @@
 <section class="card delete-card">
     <h1 class="page-title">{{ t("reset.title") }}</h1>
     <p class="error">{{ t("reset.warning") }}</p>
-    {% if reset_done %}
-    <p class="ok-note">{{ t("reset.done") }}</p>
-    {% endif %}
-    <form class="delete-actions" method="post" action="/settings/reset-stats">
-        <button type="submit" class="btn-primary btn-danger-solid">{{ t("reset.btn") }}</button>
-        <a class="btn-small" href="/settings">{{ t("settings.delete_cancel") }}</a>
-    </form>
+    <div class="delete-actions">
+        <a class="btn-primary btn-danger-solid" href="/settings">{{ t("settings.delete_cancel") }}</a>
+        <a class="btn-small" href="/settings/erase-all">{{ t("reset.btn") }}</a>
+    </div>
 </section>
 
 <section class="card delete-card">

@@ -136,23 +136,42 @@ def test_auto_income_deleted_with_user(make_client):
     client.post("/settings/delete-account", data={"confirm": "удалить"})
     with client.app.state.db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) AS c FROM auto_incomes").fetchone()["c"] == 0
-
-
 def test_settings_tile_title_erase_delete(auth_client):
     page = auth_client.get("/settings").text
     assert "Стереть / Удалить аккаунт" in page
 
 
-def test_reset_stats_page_warning_and_buttons(auth_client):
+def test_erase_all_page_warning_and_buttons_swapped(auth_client):
     page = auth_client.get("/settings/delete-account").text
-    assert "Стереть статистику" in page
-    assert 'action="/settings/reset-stats"' in page
+    assert "Стереть все данные" in page
+    assert "Стереть статистику" not in page
+    assert "безвозвратно" in page
+    assert '/settings/erase-all' in page
+    section = page.split("Стереть все данные", 1)[1].split("</section>", 1)[0]
+    cancel_link = '<a class="btn-primary btn-danger-solid" href="/settings">Отмена</a>'
+    erase_link = '<a class="btn-small" href="/settings/erase-all">Стереть</a>'
+    assert cancel_link in section
+    assert erase_link in section
+    assert section.index(cancel_link) < section.index(erase_link)
+
+
+def test_erase_all_confirmation_page(auth_client):
+    page = auth_client.get("/settings/erase-all").text
+    assert "Вы уверены? Все данные будут стёрты безвозвратно" in page
+    assert 'action="/settings/erase-all"' in page
     assert ">Стереть</button>" in page
     assert ">Отмена</a>" in page
-    assert "безвозвратно" in page
 
 
-def test_reset_stats_clears_operations_keeps_setup(auth_client):
+def test_erase_all_requires_auth(make_client):
+    resp = make_client().post("/settings/erase-all", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/login"
+    resp = make_client().get("/settings/erase-all", follow_redirects=False)
+    assert resp.status_code == 303
+
+
+def test_erase_all_resets_to_initial_state(auth_client):
     from datetime import date
 
     from app.ledger import balance
@@ -160,39 +179,61 @@ def test_reset_stats_clears_operations_keeps_setup(auth_client):
     auth_client.post("/settings/initial-balance", data={"amount": "10000"})
     auth_client.post("/add", data={"amount": "5000"})
     auth_client.post("/minus", data={"amount": "2000"})
-    today = date.today()
+    auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "4",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "dark",
+            "theme_day_from": "08:00",
+            "theme_day_to": "20:00",
+            "date_format": "dm",
+        },
+    )
+    auth_client.post(
+        "/add/source",
+        data={"short_name": "Карта", "name": "", "icon": "💳"},
+        follow_redirects=False,
+    )
+    auth_client.post(
+        "/auto-income",
+        data={
+            "name": "Зарплата",
+            "amount": "25000",
+            "source_id": "1",
+            "schedule_mode": "month",
+            "day": str(date.today().day),
+        },
+        follow_redirects=False,
+    )
+    auth_client.post(
+        "/payments",
+        data={"day": str(date.today().day), "amount": "1000", "name": "p"},
+        follow_redirects=False,
+    )
+    resp = auth_client.post("/settings/erase-all", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/settings?erased=1"
+    page = auth_client.get("/settings?erased=1").text
+    assert "Все данные стёрты." in page
+    assert 'href="/settings/initial-balance"' in page
+    main = auth_client.get("/").text
+    assert "Укажите стартовую сумму баланса" in main
+    assert ">0</p>" in main
     db = auth_client.app.state.db
     with db.connect() as conn:
-        conn.execute(
-            "INSERT INTO fixed_payments (user_id, day, amount, name, created_at) "
-            "VALUES (1, ?, 1000, 'p', '2020-01-01 00:00:00')",
-            (today.day,),
-        )
-        conn.execute(
-            "INSERT INTO auto_incomes (user_id, name, amount, day_of_month, weekdays,"
-            " created_at) VALUES (1, 'sal', 25000, ?, '', '2020-01-01 00:00:00')",
-            (today.day,),
-        )
-    auth_client.get("/")
+        for table in ("transactions", "fixed_payments", "auto_incomes", "income_sources"):
+            count = conn.execute(f"SELECT COUNT(*) AS c FROM {table}").fetchone()["c"]
+            assert count == 0, table
+        user = conn.execute("SELECT * FROM users WHERE id = 1").fetchone()
+        assert balance(conn, 1) == 0
+    assert user["initial_balance"] is None
+    assert user["forecast_weeks"] == 2
+    assert user["theme"] == "light"
+    assert user["date_format"] == "dmy"
+    assert user["theme_day_from"] == "07:00"
+    assert user["theme_day_to"] == "21:30"
+    assert user["role"] == "admin"
     with db.connect() as conn:
-        assert conn.execute("SELECT COUNT(*) AS c FROM transactions").fetchone()["c"] > 0
-    resp = auth_client.post("/settings/reset-stats", follow_redirects=False)
-    assert resp.status_code == 303
-    assert resp.headers["location"] == "/settings/delete-account?reset=1"
-    page = auth_client.get("/settings/delete-account?reset=1").text
-    assert "Статистика стёрта" in page
-    page = auth_client.get("/").text
-    with db.connect() as conn:
-        assert conn.execute("SELECT COUNT(*) AS c FROM transactions").fetchone()["c"] == 0
-        assert balance(conn, 1) == 10000
-        assert conn.execute("SELECT COUNT(*) AS c FROM fixed_payments").fetchone()["c"] == 1
-        assert conn.execute("SELECT COUNT(*) AS c FROM auto_incomes").fetchone()["c"] == 1
-    assert ">10 000</p>" in page
-    forecast_page = auth_client.get("/forecast").text
-    assert "Прогноз становится точнее с накоплением статистики" in forecast_page
-
-
-def test_reset_stats_requires_auth(make_client):
-    resp = make_client().post("/settings/reset-stats", follow_redirects=False)
-    assert resp.status_code == 303
-    assert resp.headers["location"] == "/login"
+        assert conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"] == 1

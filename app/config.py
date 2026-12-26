@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 APP_VERSION = "0.1.0"
-STATIC_VERSION = "12"
+STATIC_VERSION = "13"
 
 TZ_CHOICES = (
     "UTC",

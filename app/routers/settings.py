@@ -35,9 +35,11 @@ def _ctx(request: Request, lang: str, user, extra: dict) -> dict:
 
 
 @router.get("/settings")
-def settings_tiles(request: Request, user=Depends(require_user)):
+def settings_tiles(request: Request, user=Depends(require_user), erased: str = ""):
     lang = _lang(request)
-    return templates.TemplateResponse(request, "settings.html", _ctx(request, lang, user, {}))
+    return templates.TemplateResponse(
+        request, "settings.html", _ctx(request, lang, user, {"erased": bool(erased)})
+    )
 
 
 @router.get("/settings/profile")
@@ -166,27 +168,37 @@ def set_initial_balance(
 
 
 @router.get("/settings/delete-account")
-def delete_account_form(request: Request, user=Depends(require_user), reset: str = ""):
+def delete_account_form(request: Request, user=Depends(require_user)):
     lang = _lang(request)
     return templates.TemplateResponse(
         request,
         "delete_account.html",
-        _ctx(request, lang, user, {"error": None, "reset_done": bool(reset)}),
+        _ctx(request, lang, user, {"error": None}),
     )
 
 
-@router.post("/settings/reset-stats")
-def reset_stats(request: Request, user=Depends(require_user)):
-    stamp = local_today(user["timezone"]).isoformat() + " 23:59:59"
+@router.get("/settings/erase-all")
+def erase_all_form(request: Request, user=Depends(require_user)):
+    lang = _lang(request)
+    return templates.TemplateResponse(
+        request, "erase_all.html", _ctx(request, lang, user, {})
+    )
+
+
+@router.post("/settings/erase-all")
+def erase_all(request: Request, user=Depends(require_user)):
     with request.app.state.db.connect() as conn:
         conn.execute("DELETE FROM transactions WHERE user_id = ?", (user["id"],))
+        conn.execute("DELETE FROM auto_incomes WHERE user_id = ?", (user["id"],))
+        conn.execute("DELETE FROM fixed_payments WHERE user_id = ?", (user["id"],))
+        conn.execute("DELETE FROM income_sources WHERE user_id = ?", (user["id"],))
         conn.execute(
-            "UPDATE fixed_payments SET created_at = ? WHERE user_id = ?", (stamp, user["id"])
+            "UPDATE users SET initial_balance = NULL, forecast_weeks = 2, theme = 'light',"
+            " theme_day_from = '07:00', theme_day_to = '21:30', date_format = 'dmy'"
+            " WHERE id = ?",
+            (user["id"],),
         )
-        conn.execute(
-            "UPDATE auto_incomes SET created_at = ? WHERE user_id = ?", (stamp, user["id"])
-        )
-    return RedirectResponse("/settings/delete-account?reset=1", status_code=303)
+    return RedirectResponse("/settings?erased=1", status_code=303)
 
 
 @router.post("/settings/delete-account")

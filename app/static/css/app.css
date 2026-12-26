@@ -384,6 +384,15 @@ body {
     margin-top: 8px;
 }
 
+.delete-actions .btn-primary {
+    margin-top: 0;
+    text-decoration: none;
+}
+
+.delete-actions a.btn-primary {
+    display: inline-block;
+}
+
 .delete-card + .delete-card {
     margin-top: 12px;
 }

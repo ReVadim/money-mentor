@@ -4,6 +4,9 @@
 {% block content %}
 <section class="card">
     <h1 class="page-title">{{ t("settings.title") }}</h1>
+    {% if erased %}
+    <p class="ok-note">{{ t("reset.done") }}</p>
+    {% endif %}
 </section>
 
 {% if user["initial_balance"] is none %}

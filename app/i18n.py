@@ -149,15 +149,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "initial.save": "Сохранить",
         "initial.error_amount": "Введите целую сумму не меньше нуля.",
         "settings.delete_title": "Стереть / Удалить аккаунт",
-        "reset.title": "Стереть статистику",
+        "reset.title": "Стереть все данные",
         "reset.warning": (
-            "Все операции (пополнения, расходы, списания, автопоступления) и статистика "
-            "прогноза будут стёрты безвозвратно. Баланс вернётся к начальному "
-            "(0, если он не задан). Настройки, константные платежи, автопоступления "
-            "и источники сохранятся."
+            "Все данные (операции, статистика, константные платежи, автопоступления, "
+            "источники, начальный баланс) и настройки будут стёрты безвозвратно. "
+            "Аккаунт сохранится — после стирания нужно заново указать стартовую "
+            "сумму баланса."
+        ),
+        "reset.confirm_warning": (
+            "Вы уверены? Все данные будут стёрты безвозвратно. Это действие нельзя отменить."
         ),
         "reset.btn": "Стереть",
-        "reset.done": "Статистика стёрта.",
+        "reset.done": "Все данные стёрты.",
         "settings.delete_warning": "Вся информация будет удалена безвозвратно.",
         "settings.delete_confirm_label": "Введите слово «удалить» для подтверждения",
         "settings.delete_btn": "Удалить",
@@ -328,15 +331,17 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "initial.save": "Save",
         "initial.error_amount": "Enter a whole amount of zero or more.",
         "settings.delete_title": "Erase / Delete account",
-        "reset.title": "Erase statistics",
+        "reset.title": "Erase all data",
         "reset.warning": (
-            "All operations (income, expenses, debits, auto income) and forecast "
-            "statistics will be permanently erased. The balance returns to the starting "
-            "balance (0 if not set). Settings, fixed payments, auto income and sources "
-            "are kept."
+            "All data (operations, statistics, fixed payments, auto income, sources, "
+            "starting balance) and settings will be permanently erased. The account is "
+            "kept — after erasing you will need to set the starting balance again."
+        ),
+        "reset.confirm_warning": (
+            "Are you sure? All data will be permanently erased. This cannot be undone."
         ),
         "reset.btn": "Erase",
-        "reset.done": "Statistics erased.",
+        "reset.done": "All data erased.",
         "settings.delete_warning": "All information will be permanently deleted.",
         "settings.delete_confirm_label": "Type the word «delete» to confirm",
         "settings.delete_btn": "Delete",
