@@ -33,7 +33,7 @@
     <form class="pay-form pay-form-col" method="post" action="/auto-income" data-schedule-form>
         <div class="pay-field">
             <label for="ai-name">{{ t("auto_income.name") }}</label>
-            <input id="ai-name" name="name" type="text" maxlength="60" value="{{ values.name or "" }}">
+            <input id="ai-name" name="name" type="text" maxlength="60" placeholder="-" value="{{ values.name or "" }}">
         </div>
         <div class="ai-row">
             <div class="pay-field">

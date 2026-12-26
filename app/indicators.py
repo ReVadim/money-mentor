@@ -1,15 +1,13 @@
 GREEN_HUE = 142
 
 
-def forecast_color(projected: int, amount: int, debt_mode: bool = False) -> str:
-    if not debt_mode and projected >= 0 and projected >= amount:
+def forecast_color(projected: int, amount: int) -> str:
+    if projected >= 0 and projected >= amount:
         return f"hsl({GREEN_HUE}, 60%, 52%)"
     deficit = (amount - projected) * 100 / amount
-    if not debt_mode and projected >= 0:
+    if projected >= 0:
         hue = round(48 * (1 - min(deficit, 100) / 100))
         return f"hsl({hue}, 68%, 52%)"
-    if projected >= 0:
-        return "hsl(0, 72%, 52%)"
     light = max(42, round(52 - (min(deficit, 200) - 100) * 0.1))
     return f"hsl(0, 72%, {light}%)"
 

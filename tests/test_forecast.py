@@ -216,8 +216,28 @@ def test_shortfall_example_from_spec(auth_client):
     assert entries[0]["color"] == "hsl(142, 60%, 52%)"
     assert entries[1]["color"] == "hsl(42, 68%, 52%)"
     assert entries[2]["color"] == "hsl(0, 72%, 49%)"
-    assert entries[3]["color"] == "hsl(0, 72%, 52%)"
+    assert entries[3]["color"] == "hsl(43, 68%, 52%)"
     assert end_balance == -200
+
+
+def test_color_recovers_after_auto_income_covers_debt(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, 11, 2500, name="a")
+        add_fixed(conn, 1, 15, 2000, name="b")
+        add_auto_income(conn, 1, 10000, day=15)
+        add_auto_income(conn, 1, 140000, day=18)
+        add_fixed(conn, 1, 20, 8000, name="c")
+        entries, end_balance = build_forecast(conn, 1, 0, date(2027, 1, 1), 4, None)
+    by_name = {e["name"]: e for e in entries}
+    assert by_name["a"]["shortfall"] == 2500
+    assert by_name["a"]["color"] == "hsl(0, 68%, 52%)"
+    assert by_name["b"]["shortfall"] == 0
+    assert by_name["b"]["color"] == "hsl(142, 60%, 52%)"
+    assert by_name["b"]["balance_before"] == 7500
+    assert by_name["c"]["shortfall"] == 0
+    assert by_name["c"]["color"] == "hsl(142, 60%, 52%)"
+    assert by_name["c"]["balance_before"] == 145500
+    assert end_balance == 145500 - 8000
 
 
 def test_group_by_day_sums_amounts(auth_client):
@@ -274,9 +294,10 @@ def test_forecast_page_shows_auto_income_and_shortfall(auth_client):
         add_auto_income(conn, 1, 3200, day=day_at(5))
         add_fixed(conn, 1, day_at(8), 2000, name="d")
     page = auth_client.get("/forecast").text
-    assert "+300 ₽" in page
-    assert "+1 400 ₽" in page
-    assert "+200 ₽" in page
+    assert '<div class="fx-need">~300 ₽</div>' in page
+    assert '<div class="fx-need">~1 400 ₽</div>' in page
+    assert '<div class="fx-need">~200 ₽</div>' in page
+    assert "+300 ₽" not in page
     assert "fx-row-deficit" in page
     assert "Ожидаемый приход" in page
     assert "3 200 ₽" in page

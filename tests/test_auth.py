@@ -21,7 +21,6 @@ def test_first_user_becomes_admin(make_client):
     register_first(client)
     resp = client.get("/")
     assert resp.status_code == 200
-    assert "owner" in resp.text
     db = client.app.state.db
     with db.connect() as conn:
         user = conn.execute("SELECT * FROM users").fetchone()

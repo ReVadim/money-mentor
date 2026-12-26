@@ -28,7 +28,7 @@ def test_main_shows_current_date_in_left_column(auth_client):
     today = local_today("Europe/Moscow")
     page = auth_client.get("/").text
     expected = format_date(today, "long", "ru")
-    assert f'<p class="balance-date">{expected}</p>' in page
+    assert f'<a class="balance-date" href="/calendar">{expected}</a>' in page
     assert page.index("balance-date") < page.index("balance-value")
 
 

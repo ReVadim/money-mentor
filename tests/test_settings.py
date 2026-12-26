@@ -84,7 +84,8 @@ def test_update_date_format_and_main_show(auth_client):
     assert resp.status_code == 303
     today = local_today("Europe/Moscow")
     page = auth_client.get("/").text
-    assert f'<p class="balance-date">{today.day:02d}-{today.month:02d}-{today.year}</p>' in page
+    label = f"{today.day:02d}-{today.month:02d}-{today.year}"
+    assert f'<a class="balance-date" href="/calendar">{label}</a>' in page
     with auth_client.app.state.db.connect() as conn:
         saved = conn.execute("SELECT date_format FROM users WHERE id = 1").fetchone()[
             "date_format"

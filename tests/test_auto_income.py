@@ -279,3 +279,9 @@ def test_edit_form_layout(auth_client):
     assert 'class="ai-row"' in page
     assert 'class="ai-modes"' in page
     assert 'value="week" checked' in page
+
+
+def test_auto_income_form_defaults(auth_client):
+    page = auth_client.get("/auto-income").text
+    assert '<option value="">- без источника -</option>' in page
+    assert 'name="name" type="text" maxlength="60" placeholder="-" value=""' in page

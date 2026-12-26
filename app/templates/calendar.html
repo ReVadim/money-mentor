@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card calc-card calc-modal calendar-card">
+    <a href="/" class="close-link" aria-label="{{ t('calc.close') }}">×</a>
+    <h1 class="cal-title">{{ month_name }} {{ today.year }}</h1>
+    <div class="cal-grid">
+        {% for key in ["auto_income.wd_0", "auto_income.wd_1", "auto_income.wd_2", "auto_income.wd_3", "auto_income.wd_4", "auto_income.wd_5", "auto_income.wd_6"] %}
+        <span class="cal-wd">{{ t(key) }}</span>
+        {% endfor %}
+        {% for week in weeks %}
+            {% for day in week %}
+                {% if day %}
+                <span class="cal-day{% if day == today.day %} cal-today{% endif %}">{{ day }}</span>
+                {% else %}
+                <span class="cal-day cal-empty"></span>
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

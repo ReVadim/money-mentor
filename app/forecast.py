@@ -70,7 +70,6 @@ def build_forecast(
         "SELECT * FROM fixed_payments WHERE user_id = ? ORDER BY day, id", (user_id,)
     ).fetchall()
     projected = balance_value
-    went_negative = False
     shown: set[int] = set()
     entries = []
     for offset in range(days):
@@ -86,7 +85,7 @@ def build_forecast(
         ]
         if not due:
             continue
-        day_color = forecast_color(projected, sum(p["amount"] for p in due), went_negative)
+        day_color = forecast_color(projected, sum(p["amount"] for p in due))
         for payment in due:
             shown.add(payment["id"])
             state = state_for(projected, payment["amount"])
@@ -96,15 +95,13 @@ def build_forecast(
                     "name": payment["name"],
                     "amount": payment["amount"],
                     "balance_before": projected,
-                    "color": forecast_color(projected, payment["amount"], went_negative),
+                    "color": forecast_color(projected, payment["amount"]),
                     "kind": state["kind"],
                     "shortfall": max(0, payment["amount"] - projected),
                     "day_color": day_color,
                 }
             )
             projected -= payment["amount"]
-            if projected < 0:
-                went_negative = True
     return entries, projected
 
 

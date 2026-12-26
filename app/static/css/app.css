@@ -100,52 +100,34 @@ body {
     gap: 8px;
 }
 
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
 .user-menu {
     position: relative;
 }
 
-.user-menu-toggle {
+.user-menu > summary {
     list-style: none;
     cursor: pointer;
     user-select: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 8px;
+    display: inline-block;
 }
 
-.user-menu-toggle::-webkit-details-marker {
+.user-menu > summary::-webkit-details-marker {
     display: none;
 }
 
-.user-menu-toggle:hover,
-.user-menu[open] .user-menu-toggle {
-    background: var(--panel-edge);
-}
-
-.user-menu-caret {
-    font-size: 10px;
-    color: var(--muted);
+.user-menu > summary::marker {
+    content: "";
 }
 
 .user-menu-panel {
     position: absolute;
-    right: 0;
+    left: 0;
     top: calc(100% + 8px);
-    min-width: 140px;
+    min-width: 150px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    align-items: stretch;
+    gap: 6px;
     padding: 8px;
     background: var(--panel);
     border: 1px solid var(--panel-edge);
@@ -179,20 +161,23 @@ body {
     background: var(--accent-soft);
 }
 
-.logout-btn {
-    width: 100%;
-    background: none;
-    border: 1px solid var(--panel-edge);
-    border-radius: 8px;
-    color: var(--muted);
-    font-size: 13px;
-    padding: 7px 10px;
-    cursor: pointer;
+.user-menu-panel form {
+    display: flex;
 }
 
-.logout-btn:hover {
-    color: var(--bad);
-    border-color: var(--bad);
+.user-menu-panel .btn-link {
+    width: 100%;
+    text-align: left;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.user-menu-panel .btn-link:hover {
+    background: var(--panel-edge);
+}
+
+.user-menu-panel .install-btn {
+    width: 100%;
 }
 
 .btn-link {
@@ -933,12 +918,18 @@ body {
 }
 
 .balance-date {
+    display: block;
     color: var(--need);
     font-size: clamp(9px, 2.8vw, 13px);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    line-height: 1.3;
-    margin-bottom: 2px;
+    line-height: 1.5;
+    text-align: left;
+    text-decoration: none;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--panel-edge);
+    margin-bottom: 8px;
+    cursor: pointer;
 }
 
 .balance-split {
@@ -951,7 +942,16 @@ body {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+}
+
+.balance-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
+    align-items: center;
     min-width: 0;
 }
 
@@ -1232,9 +1232,44 @@ body {
 
 .fx-need {
     color: var(--need);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+.calendar-card {
+    text-align: center;
+}
+
+.cal-title {
+    font-size: 18px;
+    margin-bottom: 14px;
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.cal-wd {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 4px 0 8px;
+}
+
+.cal-day {
+    padding: 10px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-today {
+    background: var(--accent);
+    color: #06251f;
+    font-weight: 700;
 }
 
 .settings-form {

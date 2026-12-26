@@ -12,13 +12,25 @@ def test_header_shows_mm_logo(auth_client):
 
 def test_header_user_menu_holds_lang_and_logout(auth_client):
     page = auth_client.get("/").text
-    assert "data-user-menu" in page
-    assert page.index('class="help-link"') < page.index("data-user-menu")
+    assert page.index("data-user-menu") < page.index('class="help-link"')
+    assert '<summary class="brand-logo">M<span>M</span></summary>' in page
     panel = page.split("user-menu-panel", 1)[1].split("</details>", 1)[0]
     assert 'action="/logout"' in panel
-    assert 'class="logout-btn"' in panel
+    assert 'class="btn-link"' in panel
+    assert 'class="logout-btn"' not in page
     assert 'href="/lang/ru"' in panel
     assert 'href="/lang/en"' in panel
+    assert 'id="install-btn"' in panel
+
+
+def test_header_hides_login_and_disclosure(auth_client):
+    page = auth_client.get("/").text
+    header = page.split('class="app-header"', 1)[1].split("</header>", 1)[0]
+    assert "owner" not in header
+    assert "▾" not in header
+    assert "user-menu-caret" not in page
+    assert "user-menu-toggle" not in page
+    assert "header-actions" not in page
 
 
 def test_logout_not_in_plain_header_for_guest(make_client):

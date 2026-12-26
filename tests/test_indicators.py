@@ -84,9 +84,11 @@ def test_forecast_color_negative_projected_always_red():
         assert forecast_color(projected, 1000).startswith("hsl(0, 72%,")
 
 
-def test_forecast_color_debt_mode_keeps_red_even_if_covered():
-    assert forecast_color(22300, 15600, debt_mode=True) == "hsl(0, 72%, 52%)"
-
-
-def test_forecast_color_without_debt_mode_still_green_when_covered():
+def test_forecast_color_recovers_to_green_after_income():
     assert forecast_color(22300, 15600) == "hsl(142, 60%, 52%)"
+    assert forecast_color(130300, 8000) == "hsl(142, 60%, 52%)"
+
+
+def test_forecast_color_after_debt_still_red_when_projected_negative():
+    assert forecast_color(-300, 1100) == "hsl(0, 72%, 49%)"
+    assert forecast_color(-17700, 2500) == "hsl(0, 72%, 42%)"

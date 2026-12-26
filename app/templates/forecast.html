@@ -34,10 +34,10 @@
         <div class="fx-row{% if entry.shortfall %} fx-row-deficit{% endif %}">
             <span class="fx-date">{{ "%02d" | format(entry.date.day) }}.{{ "%02d" | format(entry.date.month) }}</span>
             <span class="pay-name">{{ entry.name or "—" }}</span>
-            <span class="fx-amount-col">
-                <span class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</span>
-                {% if entry.shortfall %}<span class="fx-need">+{{ entry.shortfall | rub }}</span>{% endif %}
-            </span>
+            <div class="fx-amount-col">
+                <div class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</div>
+                {% if entry.shortfall %}<div class="fx-need">~{{ entry.shortfall | rub }}</div>{% endif %}
+            </div>
         </div>
         {% endfor %}
     </div>
