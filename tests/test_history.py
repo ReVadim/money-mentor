@@ -103,14 +103,19 @@ def test_history_swap_reversed_range(auth_client):
 def test_seed_demo_cli(tmp_env, make_client):
     client = make_client()
     client.post("/register", data={"username": "owner", "password": "secret1"})
+    import os
     import subprocess
+    import sys
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
-    env = {"APP_DATA_DIR": str(tmp_env), "APP_DB_NAME": "test.db", "PATH": "/usr/bin:/bin"}
+    python = root / ".venv" / "bin" / "python"
+    if not python.exists():
+        python = Path(sys.executable)
+    env = {**os.environ, "APP_DATA_DIR": str(tmp_env), "APP_DB_NAME": "test.db"}
     result = subprocess.run(
         [
-            str(root / ".venv/bin/python"),
+            str(python),
             "-m",
             "app.manage",
             "seed-demo",

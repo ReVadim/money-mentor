@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 
+from ..clock import local_today
 from ..config import TZ_CHOICES
 from ..deps import lang_from_request, require_user
 from ..i18n import SUPPORTED_LANGUAGES, translate
 from ..security import hash_password, verify_password
 from ..themes import THEMES, valid_day_window, valid_time
-from .templates import templates
+from .templates import DATE_FORMATS, templates
 
 router = APIRouter()
 
@@ -53,6 +54,8 @@ def profile_form(request: Request, user=Depends(require_user), saved: str = "", 
             {
                 "tz_choices": TZ_CHOICES,
                 "languages": SUPPORTED_LANGUAGES,
+                "date_formats": DATE_FORMATS,
+                "today": local_today(user["timezone"]),
                 "saved": saved,
                 "error": error,
             },
@@ -70,6 +73,7 @@ def update_profile(
     theme: str = Form(""),
     theme_day_from: str = Form(""),
     theme_day_to: str = Form(""),
+    date_format: str = Form(""),
 ):
     try:
         weeks = int(forecast_weeks)
@@ -84,13 +88,24 @@ def update_profile(
     valid_theme = theme in THEMES and valid_time(theme_day_from) and valid_time(theme_day_to)
     if theme == "auto" and not valid_day_window(theme_day_from, theme_day_to):
         valid_theme = False
-    if not (valid_weeks and valid_lang and valid_tz and valid_theme):
+    date_format = date_format or user["date_format"]
+    valid_date_format = date_format in DATE_FORMATS
+    if not (valid_weeks and valid_lang and valid_tz and valid_theme and valid_date_format):
         return RedirectResponse("/settings/profile?err=invalid", status_code=303)
     with request.app.state.db.connect() as conn:
         conn.execute(
             "UPDATE users SET forecast_weeks = ?, language = ?, timezone = ?,"
-            " theme = ?, theme_day_from = ?, theme_day_to = ? WHERE id = ?",
-            (weeks, language, timezone, theme, theme_day_from, theme_day_to, user["id"]),
+            " theme = ?, theme_day_from = ?, theme_day_to = ?, date_format = ? WHERE id = ?",
+            (
+                weeks,
+                language,
+                timezone,
+                theme,
+                theme_day_from,
+                theme_day_to,
+                date_format,
+                user["id"],
+            ),
         )
     response = RedirectResponse("/settings/profile?saved=1", status_code=303)
     response.set_cookie("lang", language, max_age=SESSION_YEAR, samesite="lax")

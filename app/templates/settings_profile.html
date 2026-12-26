@@ -17,7 +17,7 @@
         <label for="weeks">{{ t("settings.forecast_weeks") }}</label>
         <select id="weeks" name="forecast_weeks">
             {% for w in [1, 2, 3, 4] %}
-            <option value="{{ w }}" {% if w == user["forecast_weeks"] %}selected{% endif %}>{{ w }}</option>
+            <option value="{{ w }}" {% if w == user["forecast_weeks"] %}selected{% endif %}>{{ t("period." ~ w) }}</option>
             {% endfor %}
         </select>
 
@@ -32,6 +32,13 @@
         <select id="timezone" name="timezone">
             {% for tz in tz_choices %}
             <option value="{{ tz }}" {% if tz == user["timezone"] %}selected{% endif %}>{{ tz }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="date_format">{{ t("settings.date_format") }}</label>
+        <select id="date_format" name="date_format">
+            {% for f in date_formats %}
+            <option value="{{ f }}" {% if f == user["date_format"] %}selected{% endif %}>{% if f == "none" %}{{ t("settings.date_format_none") }}{% else %}{{ today | fmt_date(f, lang) }}{% endif %}</option>
             {% endfor %}
         </select>
 

@@ -1,8 +1,35 @@
+import re
 from datetime import date, timedelta
 
+from app.clock import local_today
 from app.ledger import add_transaction, balance
-from app.routers.templates import RU_MONTHS
+from app.routers.templates import RU_MONTHS, format_date
 from app.schedule import effective_date
+
+LINE_RE = re.compile(r'<p class="debit-line"[^>]*><span>([^<]+) -</span><span>([^<]+)</span></p>')
+
+
+def debit_lines(page):
+    return LINE_RE.findall(page)
+
+
+def test_format_date_variants():
+    day = date(2026, 12, 26)
+    assert format_date(day, "long", "ru") == "26 дек. 2026"
+    assert format_date(day, "long", "en") == "26 Dec 2026"
+    assert format_date(day, "dmy", "ru") == "26-12-2026"
+    assert format_date(day, "ymd", "ru") == "2026-12-26"
+    assert format_date(day, "dm", "ru") == "26.12"
+    assert format_date(day, "d", "ru") == "26"
+    assert format_date(day, "none", "ru") == ""
+
+
+def test_main_shows_current_date_in_left_column(auth_client):
+    today = local_today("Europe/Moscow")
+    page = auth_client.get("/").text
+    expected = format_date(today, "long", "ru")
+    assert f'<p class="balance-date">{expected}</p>' in page
+    assert page.index("balance-date") < page.index("balance-value")
 
 
 def test_balance_sums_all_transaction_types(auth_client):
@@ -33,7 +60,8 @@ def test_main_screen_zero_balance_with_upcoming(auth_client, add_payment):
     occ = _add_upcoming(auth_client, add_payment, 2, 1000)
     page = auth_client.get("/").text
     assert "frame-bad" in page
-    assert f"{occ.day} {RU_MONTHS[occ.month - 1]} - 1 000 ₽" in page
+    label = f"{occ.day} {RU_MONTHS[occ.month - 1]}"
+    assert (label, "1 000") in debit_lines(page)
     assert "color: hsl(0, 68%, 52%)" in page
 
 
@@ -43,7 +71,8 @@ def test_main_screen_positive_green(auth_client, add_payment):
     page = auth_client.get("/").text
     assert "29 400 ₽" in page
     assert "frame-ok" in page
-    assert f"{occ.day} {RU_MONTHS[occ.month - 1]} - 1 000 ₽" in page
+    label = f"{occ.day} {RU_MONTHS[occ.month - 1]}"
+    assert (label, "1 000") in debit_lines(page)
 
 
 def test_main_screen_negative_debt(auth_client, add_payment):
@@ -58,7 +87,8 @@ def test_main_screen_negative_debt(auth_client, add_payment):
 def test_upcoming_uncovered_red(auth_client, add_payment):
     occ = _add_upcoming(auth_client, add_payment, 3, 15600)
     page = auth_client.get("/").text
-    assert f"{occ.day} {RU_MONTHS[occ.month - 1]} - 15 600 ₽" in page
+    label = f"{occ.day} {RU_MONTHS[occ.month - 1]}"
+    assert (label, "15 600") in debit_lines(page)
     assert "color: hsl(0, 68%, 52%)" in page
 
 
@@ -66,7 +96,8 @@ def test_upcoming_covered_green(auth_client, add_payment):
     auth_client.post("/add", data={"amount": "30000"})
     occ = _add_upcoming(auth_client, add_payment, 3, 15600)
     page = auth_client.get("/").text
-    assert f"{occ.day} {RU_MONTHS[occ.month - 1]} - 15 600 ₽" in page
+    label = f"{occ.day} {RU_MONTHS[occ.month - 1]}"
+    assert (label, "15 600") in debit_lines(page)
     assert "color: hsl(142, 60%, 52%)" in page
 
 
@@ -74,11 +105,79 @@ def test_debit_column_shows_multiple_payments(auth_client, add_payment):
     first = _add_upcoming(auth_client, add_payment, 1, 1000)
     second = _add_upcoming(auth_client, add_payment, 4, 2000)
     page = auth_client.get("/").text
-    first_line = f"{first.day} {RU_MONTHS[first.month - 1]} - 1 000 ₽"
-    second_line = f"{second.day} {RU_MONTHS[second.month - 1]} - 2 000 ₽"
-    assert first_line in page
-    assert second_line in page
-    assert page.index(first_line) < page.index(second_line)
+    lines = debit_lines(page)
+    first_line = (f"{first.day} {RU_MONTHS[first.month - 1]}", "1 000")
+    second_line = (f"{second.day} {RU_MONTHS[second.month - 1]}", "2 000")
+    assert first_line in lines
+    assert second_line in lines
+    assert lines.index(first_line) < lines.index(second_line)
+
+
+def test_debit_column_groups_same_day(auth_client, add_payment):
+    today = date.today()
+    target = today + timedelta(days=3)
+    day = min(target.day, 28)
+    occ = effective_date(target.year, target.month, day)
+    add_payment(auth_client, day, 1000)
+    add_payment(auth_client, day, 1500)
+    add_payment(auth_client, day, 3000)
+    page = auth_client.get("/").text
+    lines = debit_lines(page)
+    label = f"{occ.day} {RU_MONTHS[occ.month - 1]}"
+    assert lines.count((label, "5 500")) == 1
+    assert (label, "1 000") not in lines
+    assert (label, "1 500") not in lines
+
+
+def test_main_auto_income_covers_upcoming_payment(auth_client, add_payment):
+    today = date.today()
+    income_day = (today + timedelta(days=2)).day
+    pay_target = today + timedelta(days=5)
+    pay_day = min(pay_target.day, 28)
+    occ = effective_date(pay_target.year, pay_target.month, pay_day)
+    if occ <= today:
+        import pytest
+
+        pytest.skip("ambiguous dates around month boundary")
+    resp = auth_client.post(
+        "/auto-income",
+        data={
+            "name": "salary",
+            "amount": "25000",
+            "source_id": "",
+            "schedule_mode": "month",
+            "day": str(income_day),
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    add_payment(auth_client, pay_day, 1500)
+    page = auth_client.get("/").text
+    line = (f"{occ.day} {RU_MONTHS[occ.month - 1]}", "1 500")
+    lines = debit_lines(page)
+    assert line in lines
+    assert 'style="color: hsl(142, 60%, 52%)"' in page
+    assert preview_color(page, line) == "hsl(142, 60%, 52%)"
+
+
+def preview_color(page, line):
+    label, amount = line
+    match = re.search(
+        r'<p class="debit-line" style="color: ([^"]+)"><span>'
+        + re.escape(label)
+        + r" -</span><span>"
+        + re.escape(amount)
+        + r"</span></p>",
+        page,
+    )
+    return match.group(1) if match else None
+
+
+def test_debit_column_has_no_ruble_sign(auth_client, add_payment):
+    _add_upcoming(auth_client, add_payment, 2, 83400)
+    page = auth_client.get("/").text
+    assert ">83 400 ₽<" not in page
+    assert any(amount == "83 400" for _, amount in debit_lines(page))
 
 
 def test_debit_column_respects_forecast_weeks(auth_client, add_payment):
@@ -101,8 +200,9 @@ def test_debit_column_respects_forecast_weeks(auth_client, add_payment):
     if near == far or near < date.today():
         pytest.skip("ambiguous dates around month boundary")
     page = auth_client.get("/").text
-    assert f"{near.day} {RU_MONTHS[near.month - 1]} - 1 000 ₽" in page
-    assert f"{far.day} {RU_MONTHS[far.month - 1]} - 3 000 ₽" not in page
+    lines = debit_lines(page)
+    assert (f"{near.day} {RU_MONTHS[near.month - 1]}", "1 000") in lines
+    assert (f"{far.day} {RU_MONTHS[far.month - 1]}", "3 000") not in lines
 
 
 def test_debit_column_retro_protected(auth_client, add_payment):
@@ -113,4 +213,4 @@ def test_debit_column_retro_protected(auth_client, add_payment):
         pytest.skip("needs yesterday within the same month")
     add_payment(auth_client, today.day - 1, 9999)
     page = auth_client.get("/").text
-    assert "9 999 ₽" not in page
+    assert "9 999" not in page

@@ -4,16 +4,19 @@
 <section class="card balance-card {{ state.frame }}">
     <div class="balance-split">
         <div class="balance-left">
+            {% if user["date_format"] != "none" %}
+            <p class="balance-date">{{ today | fmt_date(user["date_format"], lang) }}</p>
+            {% endif %}
             <p class="balance-value" style="color: {{ state.color }}">
                 {%- if balance_value < 0 %}- {% endif %}{{ balance_value | abs | rub }}
             </p>
-            {% if not entries %}
+            {% if not day_groups %}
             <p class="muted">{{ t("index.no_upcoming") }}</p>
             {% endif %}
         </div>
         <div class="balance-right">
-            {% for e in entries %}
-            <p class="debit-line" style="color: {{ e.color }}">{{ e.date | day_month(lang) }} - {{ e.amount | rub }}</p>
+            {% for g in day_groups %}
+            <p class="debit-line" style="color: {{ g.color }}"><span>{{ g.date | day_month(lang) }} -</span><span>{{ g.amount | num }}</span></p>
             {% endfor %}
         </div>
     </div>

@@ -10,6 +10,23 @@ def test_header_shows_mm_logo(auth_client):
     assert 'class="brand-name"' not in page
 
 
+def test_header_user_menu_holds_lang_and_logout(auth_client):
+    page = auth_client.get("/").text
+    assert "data-user-menu" in page
+    assert page.index('class="help-link"') < page.index("data-user-menu")
+    panel = page.split("user-menu-panel", 1)[1].split("</details>", 1)[0]
+    assert 'action="/logout"' in panel
+    assert 'class="logout-btn"' in panel
+    assert 'href="/lang/ru"' in panel
+    assert 'href="/lang/en"' in panel
+
+
+def test_logout_not_in_plain_header_for_guest(make_client):
+    page = make_client().get("/login").text
+    assert 'action="/logout"' not in page
+    assert "data-user-menu" not in page
+
+
 def test_nav_uses_balance_label(auth_client):
     page = auth_client.get("/").text
     assert ">Баланс</a>" in page

@@ -27,9 +27,9 @@ def test_auto_equal_times_is_dark():
     assert resolve_theme("auto", "08:00", "08:00", time(12, 0)) == "dark"
 
 
-def test_unknown_theme_is_dark():
-    assert resolve_theme(None, "07:00", "21:30", time(12, 0)) == "dark"
-    assert resolve_theme("neon", "07:00", "21:30", time(12, 0)) == "dark"
+def test_unknown_theme_is_light():
+    assert resolve_theme(None, "07:00", "21:30", time(12, 0)) == "light"
+    assert resolve_theme("neon", "07:00", "21:30", time(12, 0)) == "light"
 
 
 def test_valid_time():
@@ -47,7 +47,7 @@ def test_settings_page_has_theme_fields(auth_client):
     assert 'name="theme"' in page
     assert 'name="theme_day_from"' in page
     assert 'name="theme_day_to"' in page
-    assert 'value="dark" selected' in page
+    assert 'value="light" selected' in page
     assert ">Авто<" in page
     assert "data-theme-times" in page
     assert "data-theme-times hidden" in page
@@ -157,12 +157,50 @@ def test_invalid_theme_value_rejected(auth_client):
     assert resp.headers["location"] == "/settings/profile?err=invalid"
 
 
-def test_auth_page_is_dark(make_client):
+def test_auth_page_is_light(make_client):
     page = make_client().get("/login").text
-    assert 'data-theme="dark"' in page
-    assert 'data-theme-mode="dark"' in page
+    assert 'data-theme="light"' in page
+    assert 'data-theme-mode="light"' in page
 
 
-def test_offline_page_is_dark(make_client):
+def test_offline_page_is_light(make_client):
     page = make_client().get("/offline").text
-    assert 'data-theme="dark"' in page
+    assert 'data-theme="light"' in page
+
+
+def test_new_user_theme_defaults_to_light(auth_client):
+    page = auth_client.get("/").text
+    assert 'data-theme="light"' in page
+    assert 'data-theme-mode="light"' in page
+    with auth_client.app.state.db.connect() as conn:
+        theme = conn.execute("SELECT theme FROM users WHERE id = 1").fetchone()["theme"]
+    assert theme == "light"
+
+
+def test_dark_theme_migrated_to_light(make_client, tmp_env):
+    from app.config import Settings
+    from app.main import create_app
+
+    client = make_client()
+    with client.app.state.db.connect() as conn:
+        conn.execute(
+            "INSERT INTO users (login, password_hash, role, language, timezone, theme) "
+            "VALUES ('old', 'x', 'admin', 'ru', 'Europe/Moscow', 'dark')"
+        )
+        conn.execute("DELETE FROM schema_version WHERE version = 9")
+    create_app(
+        Settings(
+            host="testserver",
+            port=80,
+            timezone="Europe/Moscow",
+            data_dir=tmp_env,
+            db_path=tmp_env / "test.db",
+            secret_key="test-secret",
+            default_lang="ru",
+            cookie_secure=False,
+            scheduler_enabled=False,
+        )
+    )
+    with client.app.state.db.connect() as conn:
+        theme = conn.execute("SELECT theme FROM users WHERE login = 'old'").fetchone()["theme"]
+    assert theme == "light"

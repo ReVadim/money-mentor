@@ -5,7 +5,7 @@
 <section class="card">
     <div class="row-card">
         <h1 class="page-title">{{ t("forecast.title") }}</h1>
-        <span class="total">{{ weeks }} {{ t("forecast.weeks_short") }}</span>
+        <span class="total">{{ t("period." ~ weeks) }}</span>
     </div>
 
     {% include "partials/gauge.html" %}
@@ -31,10 +31,13 @@
     {% if entries %}
     <div class="fx-list">
         {% for entry in entries %}
-        <div class="fx-row">
+        <div class="fx-row{% if entry.shortfall %} fx-row-deficit{% endif %}">
             <span class="fx-date">{{ "%02d" | format(entry.date.day) }}.{{ "%02d" | format(entry.date.month) }}</span>
             <span class="pay-name">{{ entry.name or "—" }}</span>
-            <span class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</span>
+            <span class="fx-amount-col">
+                <span class="fx-amount" style="color: {{ entry.color }}">{{ entry.amount | rub }}</span>
+                {% if entry.shortfall %}<span class="fx-need">+{{ entry.shortfall | rub }}</span>{% endif %}
+            </span>
         </div>
         {% endfor %}
     </div>

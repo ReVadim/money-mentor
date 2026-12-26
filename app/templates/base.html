@@ -23,20 +23,31 @@
             <span class="brand-sub">{{ t("app.subtitle") }}</span>
             {% endif %}
         </div>
+        {% if user %}
+        <div class="header-actions">
+            <button type="button" id="install-btn" class="install-btn" hidden>{{ t("app.install") }}</button>
+            <a href="/help" class="help-link" title="{{ t('nav.help') }}">?</a>
+            <details class="user-menu" data-user-menu>
+                <summary class="user-menu-toggle">{{ user["login"] }}<span class="user-menu-caret">▾</span></summary>
+                <div class="user-menu-panel">
+                    <div class="user-menu-lang">
+                        <a href="/lang/ru" class="{{ 'current' if lang == 'ru' else '' }}">RU</a>
+                        <a href="/lang/en" class="{{ 'current' if lang == 'en' else '' }}">EN</a>
+                    </div>
+                    <form method="post" action="/logout">
+                        <button type="submit" class="logout-btn">{{ t("auth.logout") }}</button>
+                    </form>
+                </div>
+            </details>
+        </div>
+        {% else %}
         <nav class="header-nav">
             <span class="lang-switch">
                 <a href="/lang/ru">RU</a>
                 <a href="/lang/en">EN</a>
             </span>
-            {% if user %}
-            <a href="/help" class="help-link" title="{{ t('nav.help') }}">?</a>
-            <span class="user-badge">{{ user["login"] }}</span>
-            <button type="button" id="install-btn" class="install-btn" hidden>{{ t("app.install") }}</button>
-            <form method="post" action="/logout">
-                <button type="submit" class="btn-link">{{ t("auth.logout") }}</button>
-            </form>
-            {% endif %}
         </nav>
+        {% endif %}
     </header>
 
     <main class="app-main">

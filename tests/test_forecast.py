@@ -4,7 +4,10 @@ from app.forecast import (
     build_forecast,
     forecast_income,
     gauge_health,
+    group_by_day,
     income_averages,
+    period_days,
+    scheduled_incomes,
 )
 
 
@@ -21,6 +24,16 @@ def add_fixed(conn, user_id, day, amount, created="2020-01-01 00:00:00", name="p
         "INSERT INTO fixed_payments (user_id, day, amount, name, created_at) "
         "VALUES (?, ?, ?, ?, ?)",
         (user_id, day, amount, name, created),
+    )
+
+
+def add_auto_income(
+    conn, user_id, amount, day=None, weekdays="", created="2020-01-01 00:00:00", name="salary"
+):
+    conn.execute(
+        "INSERT INTO auto_incomes (user_id, name, amount, day_of_month, weekdays, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (user_id, name, amount, day, weekdays, created),
     )
 
 
@@ -134,3 +147,172 @@ def test_forecast_weeks_default(auth_client):
             "forecast_weeks"
         ]
     assert weeks == 2
+
+
+def test_period_days():
+    assert period_days(1) == 7
+    assert period_days(2) == 14
+    assert period_days(3) == 21
+    assert period_days(4) == 31
+
+
+def test_scheduled_income_covers_first_payment(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_auto_income(conn, 1, 25000, day=1)
+        add_fixed(conn, 1, 5, 1500, name="loan")
+        entries, end_balance = build_forecast(conn, 1, 0, date(2026, 12, 26), 2, None)
+    entry = entries[0]
+    assert entry["date"] == date(2027, 1, 5)
+    assert entry["balance_before"] == 25000
+    assert entry["color"] == "hsl(142, 60%, 52%)"
+    assert entry["shortfall"] == 0
+    assert end_balance == 25000 - 1500
+
+
+def test_scheduled_income_weekdays(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_auto_income(conn, 1, 1000, weekdays="2")
+        scheduled = scheduled_incomes(conn, 1, date(2026, 12, 28), 7)
+    assert list(scheduled.keys()) == [date(2026, 12, 30)]
+    assert scheduled[date(2026, 12, 30)] == 1000
+
+
+def test_scheduled_income_skips_created_same_day(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_auto_income(conn, 1, 25000, day=1, created="2027-01-01 10:00:00")
+        scheduled = scheduled_incomes(conn, 1, date(2026, 12, 26), 14)
+    assert date(2027, 1, 1) not in scheduled
+
+
+def test_income_averages_ignore_auto_income_transactions(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_income(conn, 1, date(2026, 11, 15), 12000)
+        auto_id = conn.execute(
+            "INSERT INTO auto_incomes (user_id, amount, day_of_month) VALUES (1, 85000, 15)"
+        ).lastrowid
+        conn.execute(
+            "INSERT INTO transactions (user_id, type, amount, occurred_on, auto_income_id) "
+            "VALUES (1, 'income', 85000, '2026-11-15', ?)",
+            (auto_id,),
+        )
+        averages = income_averages(conn, 1, date(2026, 12, 15))
+    assert averages[15] == 4000
+
+
+def test_shortfall_example_from_spec(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, 2, 2800)
+        add_fixed(conn, 1, 3, 2500)
+        add_fixed(conn, 1, 4, 1100)
+        add_fixed(conn, 1, 10, 2000)
+        add_auto_income(conn, 1, 3200, day=5)
+        entries, end_balance = build_forecast(conn, 1, 5000, date(2027, 1, 1), 4, None)
+    assert [(e["amount"], e["shortfall"]) for e in entries] == [
+        (2800, 0),
+        (2500, 300),
+        (1100, 1400),
+        (2000, 200),
+    ]
+    assert entries[0]["color"] == "hsl(142, 60%, 52%)"
+    assert entries[1]["color"] == "hsl(42, 68%, 52%)"
+    assert entries[2]["color"] == "hsl(0, 72%, 49%)"
+    assert entries[3]["color"] == "hsl(0, 72%, 52%)"
+    assert end_balance == -200
+
+
+def test_group_by_day_sums_amounts(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, 2, 9100, name="a")
+        add_fixed(conn, 1, 2, 46000, name="b")
+        add_fixed(conn, 1, 7, 4000, name="c")
+        entries, _ = build_forecast(conn, 1, 100000, date(2027, 1, 1), 1, None)
+    groups = group_by_day(entries)
+    assert [(g["date"], g["amount"]) for g in groups] == [
+        (date(2027, 1, 2), 55100),
+        (date(2027, 1, 7), 4000),
+    ]
+    assert all(g["color"] == "hsl(142, 60%, 52%)" for g in groups)
+
+
+def test_gauge_health_uses_scheduled_income(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, 5, 1500)
+        add_auto_income(conn, 1, 25000, day=1)
+        scheduled = scheduled_incomes(conn, 1, date(2026, 12, 26), 14)
+    entries = [{"amount": 1500}]
+    assert gauge_health(0, entries, None, date(2026, 12, 26), 14) is None
+    health = gauge_health(0, entries, None, date(2026, 12, 26), 14, scheduled)
+    assert health == 100
+    assert forecast_income(None, date(2026, 12, 26), 14, scheduled) == 25000
+
+
+def test_forecast_page_shows_auto_income_and_shortfall(auth_client):
+    from datetime import timedelta
+
+    today = date.today()
+
+    def day_at(offset):
+        return (today + timedelta(days=offset)).day
+
+    auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "4",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "theme": "light",
+            "theme_day_from": "07:00",
+            "theme_day_to": "21:30",
+        },
+        follow_redirects=False,
+    )
+    auth_client.post("/add", data={"amount": "5000"})
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, day_at(2), 2800, name="a")
+        add_fixed(conn, 1, day_at(3), 2500, name="b")
+        add_fixed(conn, 1, day_at(4), 1100, name="c")
+        add_auto_income(conn, 1, 3200, day=day_at(5))
+        add_fixed(conn, 1, day_at(8), 2000, name="d")
+    page = auth_client.get("/forecast").text
+    assert "+300 ₽" in page
+    assert "+1 400 ₽" in page
+    assert "+200 ₽" in page
+    assert "fx-row-deficit" in page
+    assert "Ожидаемый приход" in page
+    assert "3 200 ₽" in page
+    assert "1 месяц" in page
+    assert "Прогноз становится точнее с накоплением статистики" in page
+
+
+def test_month_period_dedupes_repeat_occurrence_in_short_month(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, 1, 1000, name="first")
+        add_fixed(conn, 1, 25, 2000, name="mid")
+        add_fixed(conn, 1, 31, 3000, name="end")
+        entries, _ = build_forecast(conn, 1, 100000, date(2027, 2, 1), 4, None)
+    assert [(e["date"], e["name"]) for e in entries] == [
+        (date(2027, 2, 1), "first"),
+        (date(2027, 2, 25), "mid"),
+        (date(2027, 2, 28), "end"),
+    ]
+
+
+def test_month_period_shows_clamped_payments_each_once(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        add_fixed(conn, 1, 29, 100, name="a")
+        add_fixed(conn, 1, 30, 200, name="b")
+        add_fixed(conn, 1, 31, 300, name="c")
+        entries, _ = build_forecast(conn, 1, 100000, date(2027, 2, 1), 4, None)
+    assert [(e["date"], e["amount"]) for e in entries] == [
+        (date(2027, 2, 28), 100),
+        (date(2027, 2, 28), 200),
+        (date(2027, 2, 28), 300),
+    ]
+    groups = group_by_day(entries)
+    assert [(g["date"], g["amount"]) for g in groups] == [(date(2027, 2, 28), 600)]
+
+
+def test_forecast_page_no_stats_note(auth_client):
+    page = auth_client.get("/forecast").text
+    assert "Прогноз становится точнее с накоплением статистики" in page
+    assert "после первого полного месяца" not in page

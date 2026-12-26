@@ -26,6 +26,86 @@ def test_settings_page_shows_values(auth_client):
     assert "Текущий пароль" in password_page
 
 
+def test_period_options_labels(auth_client):
+    page = auth_client.get("/settings/profile").text
+    assert "Период прогноза" in page
+    assert "(недель)" not in page
+    for label in ("1 неделя", "2 недели", "3 недели", "1 месяц"):
+        assert label in page
+
+
+def test_date_format_options_show_current_date(auth_client):
+    from app.clock import local_today
+    from app.routers.templates import format_date
+
+    today = local_today("Europe/Moscow")
+    page = auth_client.get("/settings/profile").text
+    assert "Отображение даты" in page
+    assert 'name="date_format"' in page
+    for fmt in ("long", "dmy", "ymd", "dm", "d"):
+        assert f">{format_date(today, fmt, 'ru')}</option>" in page
+    assert f">{today.day:02d}-{today.month:02d}-{today.year}</option>" in page
+    assert f">{today.year}-{today.month:02d}-{today.day:02d}</option>" in page
+    assert f">{today.day:02d}.{today.month:02d}</option>" in page
+    assert f">{today.day}</option>" in page
+    assert ">Нет</option>" in page
+
+
+def test_date_format_none_hides_date(auth_client):
+    resp = auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "date_format": "none",
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    page = auth_client.get("/").text
+    assert "balance-date" not in page
+    assert "balance-value" in page
+
+
+def test_update_date_format_and_main_show(auth_client):
+    from app.clock import local_today
+
+    resp = auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "date_format": "dmy",
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    today = local_today("Europe/Moscow")
+    page = auth_client.get("/").text
+    assert f'<p class="balance-date">{today.day:02d}-{today.month:02d}-{today.year}</p>' in page
+    with auth_client.app.state.db.connect() as conn:
+        saved = conn.execute("SELECT date_format FROM users WHERE id = 1").fetchone()[
+            "date_format"
+        ]
+    assert saved == "dmy"
+
+
+def test_invalid_date_format_rejected(auth_client):
+    resp = auth_client.post(
+        "/settings/profile",
+        data={
+            "forecast_weeks": "2",
+            "language": "ru",
+            "timezone": "Europe/Moscow",
+            "date_format": "weird",
+        },
+        follow_redirects=False,
+    )
+    assert resp.headers["location"] == "/settings/profile?err=invalid"
+
+
 def test_update_settings(auth_client):
     resp = auth_client.post(
         "/settings/profile",

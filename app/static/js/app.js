@@ -30,6 +30,21 @@ function applyAutoTheme() {
 applyAutoTheme();
 setInterval(applyAutoTheme, 30000);
 
+const balanceValue = document.querySelector(".balance-value");
+if (balanceValue) {
+    const fitBalanceValue = () => {
+        balanceValue.style.fontSize = "";
+        const base = parseFloat(getComputedStyle(balanceValue).fontSize);
+        let size = base;
+        while (balanceValue.scrollWidth > balanceValue.clientWidth && size > 12) {
+            size -= 1;
+            balanceValue.style.fontSize = `${size}px`;
+        }
+    };
+    fitBalanceValue();
+    window.addEventListener("resize", fitBalanceValue);
+}
+
 const themeSelect = document.getElementById("theme");
 const themeTimes = document.querySelector("[data-theme-times]");
 if (themeSelect && themeTimes) {
@@ -78,6 +93,16 @@ if (installButton) {
         installEvent.prompt();
         installEvent = null;
         installButton.hidden = true;
+    });
+}
+
+const userMenu = document.querySelector("[data-user-menu]");
+if (userMenu) {
+    document.addEventListener("click", (event) => {
+        if (userMenu.open && !userMenu.contains(event.target)) userMenu.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") userMenu.open = false;
     });
 }
 

@@ -23,7 +23,7 @@ def parse_weekdays(raw: str | None) -> frozenset[int]:
     return frozenset(result)
 
 
-def _occurs(income: object, day: date) -> bool:
+def occurs_on(income: object, day: date) -> bool:
     dom = income["day_of_month"]
     if dom:
         return effective_date(day.year, day.month, dom) == day
@@ -48,7 +48,7 @@ def catch_up(conn, user_id: int, today: date, window: int = WINDOW_DAYS) -> int:
     day = start
     while day <= today:
         for income in incomes:
-            if not _occurs(income, day):
+            if not occurs_on(income, day):
                 continue
             if income["created_at"][:10] >= day.isoformat():
                 continue

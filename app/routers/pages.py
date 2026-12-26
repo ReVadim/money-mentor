@@ -7,7 +7,7 @@ from ..clock import local_today
 from ..config import APP_VERSION
 from ..debits import debited_today, run_for_user
 from ..deps import current_user, lang_from_request, require_user
-from ..forecast import build_forecast, income_averages
+from ..forecast import build_forecast, group_by_day, income_averages
 from ..i18n import HELP_SECTIONS, translate
 from ..indicators import state_for
 from ..ledger import balance
@@ -53,6 +53,7 @@ def index(request: Request, lang: str | None = Query(default=None)):
         entries, _ = build_forecast(conn, user["id"], balance_value, start, weeks, averages)
         upcoming = next_payment(conn, user["id"], start)
 
+    day_groups = group_by_day(entries)
     upcoming_total = upcoming[2] if upcoming else None
     state = state_for(balance_value, upcoming_total)
     response = templates.TemplateResponse(
@@ -65,7 +66,8 @@ def index(request: Request, lang: str | None = Query(default=None)):
             "version": APP_VERSION,
             "balance_value": balance_value,
             "state": state,
-            "entries": entries,
+            "day_groups": day_groups,
+            "today": today,
         },
     )
     if lang and lang != request.cookies.get("lang"):

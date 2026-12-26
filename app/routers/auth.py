@@ -130,8 +130,8 @@ def register(
         settings = request.app.state.settings
         try:
             cursor = conn.execute(
-                "INSERT INTO users (login, password_hash, role, language, timezone) "
-                "VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO users (login, password_hash, role, language, timezone, theme) "
+                "VALUES (?, ?, ?, ?, ?, 'light')",
                 (
                     username,
                     security.hash_password(password),

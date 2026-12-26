@@ -19,11 +19,13 @@ question every day:
   is safe: green when covered, and a smooth green→red gradient (10% steps of
   the shortfall) when it is not. Negative balance darkens the screen with a
   red frame — debt is impossible to miss.
-- **Forecast.** The app averages your income history per day-of-month over the
-  last 3 months and projects your balance for the upcoming period (1–4 weeks,
-  configurable, default 2). Every upcoming payment is colored green / yellow /
-  red, and a dashboard-style gauge (180° needle, like a manometer) shows the
-  overall health of your finances.
+- **Forecast.** The app projects your balance day by day from the actual
+  balance: scheduled auto income is counted on its dates, and manual top-up
+  history is averaged per day-of-month over the last 3 months. The period is
+  configurable: 1 week, 2 weeks, 3 weeks or 1 month (default: 2 weeks). Every
+  upcoming payment is colored green / yellow / red, uncovered payments show
+  the missing top-up amount, and a dashboard-style gauge (180° needle, like a
+  manometer) shows the overall health of your finances.
 - **No calendar lock-in.** The app does not care about months or quarters —
   only about your current balance and what the next days will do to it.
 

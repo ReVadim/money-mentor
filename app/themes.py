@@ -29,10 +29,10 @@ def _parse(value: str | None, fallback: time) -> time:
 
 
 def resolve_theme(theme: str | None, day_from: str | None, day_to: str | None, now: time) -> str:
-    if theme == "light":
-        return "light"
-    if theme != "auto":
+    if theme == "dark":
         return "dark"
+    if theme != "auto":
+        return "light"
     start = _parse(day_from, time(7, 0))
     end = _parse(day_to, time(21, 30))
     if start == end:
@@ -43,7 +43,7 @@ def resolve_theme(theme: str | None, day_from: str | None, day_to: str | None, n
 
 
 def theme_state(user) -> dict:
-    mode = user["theme"] if user["theme"] in THEMES else "dark"
+    mode = user["theme"] if user["theme"] in THEMES else "light"
     day_from = user["theme_day_from"] if valid_time(user["theme_day_from"]) else "07:00"
     day_to = user["theme_day_to"] if valid_time(user["theme_day_to"]) else "21:30"
     now = datetime.now(ZoneInfo(user["timezone"])).time()
@@ -56,4 +56,4 @@ def theme_state(user) -> dict:
 
 
 def empty_theme_state() -> dict:
-    return {"theme": "dark", "mode": "dark", "day_from": "07:00", "day_to": "21:30"}
+    return {"theme": "light", "mode": "light", "day_from": "07:00", "day_to": "21:30"}

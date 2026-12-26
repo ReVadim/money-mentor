@@ -34,8 +34,30 @@ EN_MONTHS = (
 )
 
 
+DATE_FORMATS = ("long", "dmy", "ymd", "dm", "d", "none")
+
+
+def format_date(value: date, fmt: str | None, lang: str) -> str:
+    if fmt == "none":
+        return ""
+    if fmt == "dmy":
+        return f"{value.day:02d}-{value.month:02d}-{value.year}"
+    if fmt == "ymd":
+        return f"{value.year}-{value.month:02d}-{value.day:02d}"
+    if fmt == "dm":
+        return f"{value.day:02d}.{value.month:02d}"
+    if fmt == "d":
+        return str(value.day)
+    months = EN_MONTHS if lang == "en" else RU_MONTHS
+    return f"{value.day} {months[value.month - 1]} {value.year}"
+
+
+def num(value) -> str:
+    return f"{int(value):,}".replace(",", " ")
+
+
 def rub(value) -> str:
-    return f"{int(value):,}".replace(",", " ") + " ₽"
+    return num(value) + " ₽"
 
 
 def day_month(value: date, lang: str) -> str:
@@ -49,6 +71,8 @@ def theme_ctx(request):
 
 
 templates = Jinja2Templates(directory="app/templates")
+templates.env.filters["num"] = num
 templates.env.filters["rub"] = rub
 templates.env.filters["day_month"] = day_month
+templates.env.filters["fmt_date"] = format_date
 templates.env.globals["theme_state"] = theme_ctx
