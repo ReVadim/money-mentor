@@ -144,5 +144,5 @@ def test_index_after_debit_shows_next_month(auth_client):
         add_fixed(conn, 1, min(today.day + 5, 28), 2000)
     page = auth_client.get("/").text
     assert "debit-line" in page
-    assert ">2 000</span>" in page
-    assert ">1 000</span>" not in page
+    assert ">- 2 000</span>" in page
+    assert ">- 1 000</span>" not in page

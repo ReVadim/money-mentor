@@ -46,7 +46,7 @@
         </div>
         <div class="balance-right">
             {% for g in day_groups %}
-            <p class="debit-line" style="color: {{ g.color }}"><span>{{ g.date | day_month(lang) }} -</span><span>{{ g.amount | num }}</span></p>
+            <p class="debit-line" style="color: {{ g.color }}"><span class="debit-date">{{ g.date | day_month(lang) }}</span><span class="debit-sum">- {{ g.amount | num }}</span></p>
             {% endfor %}
         </div>
     </div>

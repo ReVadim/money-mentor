@@ -93,6 +93,46 @@ def test_update_date_format_and_main_show(auth_client):
     assert saved == "dmy"
 
 
+def test_default_date_format_is_dmy(auth_client):
+    with auth_client.app.state.db.connect() as conn:
+        saved = conn.execute("SELECT date_format FROM users WHERE id = 1").fetchone()[
+            "date_format"
+        ]
+    assert saved == "dmy"
+
+
+def test_date_format_long_migrated_to_dmy(make_client, tmp_env):
+    from app.config import Settings
+    from app.main import create_app
+
+    client = make_client()
+    resp = client.post(
+        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
+    )
+    assert resp.status_code == 303
+    with client.app.state.db.connect() as conn:
+        conn.execute("UPDATE users SET date_format = 'long' WHERE id = 1")
+        conn.execute("DELETE FROM schema_version WHERE version = 11")
+    create_app(
+        Settings(
+            host="testserver",
+            port=80,
+            timezone="Europe/Moscow",
+            data_dir=tmp_env,
+            db_path=tmp_env / "test.db",
+            secret_key="test-secret",
+            default_lang="ru",
+            cookie_secure=False,
+            scheduler_enabled=False,
+        )
+    )
+    with client.app.state.db.connect() as conn:
+        saved = conn.execute("SELECT date_format FROM users WHERE id = 1").fetchone()[
+            "date_format"
+        ]
+    assert saved == "dmy"
+
+
 def test_invalid_date_format_rejected(auth_client):
     resp = auth_client.post(
         "/settings/profile",

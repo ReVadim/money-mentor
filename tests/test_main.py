@@ -6,7 +6,10 @@ from app.ledger import add_transaction, balance
 from app.routers.templates import RU_MONTHS, RU_MONTHS_FULL, format_date
 from app.schedule import effective_date
 
-LINE_RE = re.compile(r'<p class="debit-line"[^>]*><span>([^<]+) -</span><span>([^<]+)</span></p>')
+LINE_RE = re.compile(
+    r'<p class="debit-line"[^>]*><span class="debit-date">([^<]+)</span>'
+    r'<span class="debit-sum">- ([^<]+)</span></p>'
+)
 
 
 def debit_lines(page):
@@ -27,13 +30,13 @@ def test_format_date_variants():
 def test_main_shows_current_date_in_left_column(auth_client):
     today = local_today("Europe/Moscow")
     page = auth_client.get("/").text
-    expected = format_date(today, "long", "ru")
+    expected = format_date(today, "dmy", "ru")
     assert f'>{expected}</button>' in page
     assert 'data-calendar-toggle' in page
     assert '<div class="balance-divider"></div>' in page
     assert page.index("balance-date-wrap") < page.index("balance-value")
-    assert '<link rel="stylesheet" href="/static/css/app.css?v=9">' in page
-    assert '<script src="/static/js/app.js?v=9" defer></script>' in page
+    assert '<link rel="stylesheet" href="/static/css/app.css?v=10">' in page
+    assert '<script src="/static/js/app.js?v=10" defer></script>' in page
     assert "/calendar" not in page
     assert 'type="date"' not in page
     assert "data-date-picker" not in page
@@ -184,9 +187,9 @@ def test_main_auto_income_covers_upcoming_payment(auth_client, add_payment):
 def preview_color(page, line):
     label, amount = line
     match = re.search(
-        r'<p class="debit-line" style="color: ([^"]+)"><span>'
+        r'<p class="debit-line" style="color: ([^"]+)"><span class="debit-date">'
         + re.escape(label)
-        + r" -</span><span>"
+        + r'</span><span class="debit-sum">- '
         + re.escape(amount)
         + r"</span></p>",
         page,

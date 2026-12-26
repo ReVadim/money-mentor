@@ -1066,7 +1066,8 @@ body {
 }
 
 .balance-right {
-    flex: 2 1 0;
+    flex: 0 1 auto;
+    max-width: 40%;
     min-width: 0;
     max-height: 176px;
     overflow-y: auto;
@@ -1090,7 +1091,11 @@ body {
     font-variant-numeric: tabular-nums;
     display: flex;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
+}
+
+.debit-sum {
+    white-space: nowrap;
 }
 
 .upcoming {
