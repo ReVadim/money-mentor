@@ -283,5 +283,5 @@ def test_edit_form_layout(auth_client):
 
 def test_auto_income_form_defaults(auth_client):
     page = auth_client.get("/auto-income").text
-    assert '<option value="">- без источника -</option>' in page
+    assert '<option value="">-</option>' in page
     assert 'name="name" type="text" maxlength="60" placeholder="-" value=""' in page
