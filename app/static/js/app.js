@@ -115,20 +115,76 @@ if (userMenu) {
     });
 }
 
-const datePicker = document.querySelector("[data-date-picker]");
-if (datePicker) {
-    const pickerToday = datePicker.value;
-    datePicker.addEventListener("click", () => {
-        if (typeof datePicker.showPicker === "function") {
-            try {
-                datePicker.showPicker();
-            } catch (error) {
-                // native picker unavailable - input stays clickable
+const calendar = document.querySelector("[data-calendar]");
+if (calendar) {
+    const calToggle = calendar.querySelector("[data-calendar-toggle]");
+    const calPop = calendar.querySelector("[data-calendar-pop]");
+    const calTitle = calendar.querySelector("[data-calendar-title]");
+    const calGrid = calendar.querySelector("[data-calendar-grid]");
+    const calPrev = calendar.querySelector("[data-calendar-prev]");
+    const calNext = calendar.querySelector("[data-calendar-next]");
+    const calClose = calendar.querySelector("[data-calendar-close]");
+    const monthNames = (calendar.dataset.months || "").split("|");
+    const weekdayNames = (calendar.dataset.weekdays || "").split("|");
+    const todayParts = (calendar.dataset.today || "").split("-").map(Number);
+    let calYear = todayParts[0];
+    let calMonth = todayParts[1];
+    const calCell = (className, text) => {
+        const cell = document.createElement("span");
+        cell.className = className;
+        if (text !== undefined) cell.textContent = text;
+        return cell;
+    };
+    const renderCalendar = () => {
+        calTitle.textContent = `${monthNames[calMonth - 1]} ${calYear}`;
+        calGrid.textContent = "";
+        weekdayNames.forEach((wd) => calGrid.appendChild(calCell("cal-wd", wd)));
+        const offset = (new Date(calYear, calMonth - 1, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+        for (let i = 0; i < offset; i += 1) calGrid.appendChild(calCell("cal-day cal-empty"));
+        for (let day = 1; day <= daysInMonth; day += 1) {
+            let cls = "cal-day";
+            if (calYear === todayParts[0] && calMonth === todayParts[1] && day === todayParts[2]) {
+                cls += " cal-today";
             }
+            calGrid.appendChild(calCell(cls, String(day)));
         }
+        for (let i = offset + daysInMonth; i % 7 !== 0; i += 1) {
+            calGrid.appendChild(calCell("cal-day cal-empty"));
+        }
+    };
+    const setCalendarOpen = (open) => {
+        calPop.hidden = !open;
+        calToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) {
+            calYear = todayParts[0];
+            calMonth = todayParts[1];
+            renderCalendar();
+        }
+    };
+    calToggle.addEventListener("click", () => setCalendarOpen(calPop.hidden));
+    calPrev.addEventListener("click", () => {
+        calMonth -= 1;
+        if (calMonth < 1) {
+            calMonth = 12;
+            calYear -= 1;
+        }
+        renderCalendar();
     });
-    datePicker.addEventListener("change", () => {
-        datePicker.value = pickerToday;
+    calNext.addEventListener("click", () => {
+        calMonth += 1;
+        if (calMonth > 12) {
+            calMonth = 1;
+            calYear += 1;
+        }
+        renderCalendar();
+    });
+    calClose.addEventListener("click", () => setCalendarOpen(false));
+    document.addEventListener("click", (event) => {
+        if (!calPop.hidden && !calendar.contains(event.target)) setCalendarOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") setCalendarOpen(false);
     });
 }
 

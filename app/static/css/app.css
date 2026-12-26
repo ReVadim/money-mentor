@@ -109,7 +109,7 @@ body {
 }
 
 .user-menu-toggle {
-    background: none;
+    background: transparent;
     border: none;
     padding: 0;
     font-family: inherit;
@@ -117,6 +117,16 @@ body {
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+    appearance: none;
+}
+
+.user-menu-toggle:hover,
+.user-menu-toggle:focus,
+.user-menu-toggle:active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
 }
 
 .user-menu-panel {
@@ -924,24 +934,97 @@ body {
 .balance-date {
     display: block;
     color: #000000;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: inherit;
     font-size: clamp(9px, 2.8vw, 13px);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     line-height: 1.5;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
+    appearance: none;
 }
 
-.balance-date-input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
+.balance-date:hover,
+.balance-date:focus,
+.balance-date:active {
+    background: transparent;
     border: none;
-    opacity: 0;
+    text-decoration: none;
+    outline: none;
+}
+
+.calendar-pop {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    width: min(300px, calc(100vw - 48px));
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    z-index: 40;
+    text-align: center;
+}
+
+.cal-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.cal-title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.cal-nav,
+.cal-close {
+    background: transparent;
+    border: none;
+    padding: 2px 8px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.2;
     cursor: pointer;
-    font-size: 16px;
+    border-radius: 6px;
+}
+
+.cal-nav:hover,
+.cal-close:hover {
+    color: var(--text);
+    background: var(--panel-edge);
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.cal-wd {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 4px 0 6px;
+}
+
+.cal-day {
+    padding: 7px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-today {
+    background: var(--accent);
+    color: #06251f;
+    font-weight: 700;
 }
 
 .balance-split {

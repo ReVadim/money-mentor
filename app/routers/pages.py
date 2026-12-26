@@ -1,3 +1,4 @@
+import calendar as pycalendar
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -12,7 +13,7 @@ from ..i18n import HELP_SECTIONS, translate
 from ..indicators import state_for
 from ..ledger import balance
 from ..schedule import next_payment
-from .templates import templates
+from .templates import EN_MONTHS_FULL, RU_MONTHS_FULL, templates
 
 router = APIRouter()
 
@@ -56,6 +57,13 @@ def index(request: Request, lang: str | None = Query(default=None)):
     day_groups = group_by_day(entries)
     upcoming_total = upcoming[2] if upcoming else None
     state = state_for(balance_value, upcoming_total)
+    months = EN_MONTHS_FULL if current == "en" else RU_MONTHS_FULL
+    weekdays = [translate(current, f"auto_income.wd_{i}") for i in range(7)]
+    first_weekday, days_count = pycalendar.monthrange(today.year, today.month)
+    cells = [None] * first_weekday + list(range(1, days_count + 1))
+    while len(cells) % 7:
+        cells.append(None)
+    cal_weeks = [cells[i : i + 7] for i in range(0, len(cells), 7)]
     response = templates.TemplateResponse(
         request,
         "index.html",
@@ -68,6 +76,10 @@ def index(request: Request, lang: str | None = Query(default=None)):
             "state": state,
             "day_groups": day_groups,
             "today": today,
+            "month_name": months[today.month - 1],
+            "months": months,
+            "weekdays": weekdays,
+            "cal_weeks": cal_weeks,
         },
     )
     if lang and lang != request.cookies.get("lang"):

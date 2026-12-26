@@ -8,6 +8,7 @@ def test_header_shows_mm_logo(auth_client):
     page = auth_client.get("/").text
     assert 'class="brand-logo user-menu-toggle"' in page
     assert '>M<span>M</span></button>' in page
+    assert 'style="background: transparent; border: none; padding: 0;' in page
     assert 'class="brand-name"' not in page
 
 

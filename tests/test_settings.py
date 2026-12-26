@@ -85,7 +85,7 @@ def test_update_date_format_and_main_show(auth_client):
     today = local_today("Europe/Moscow")
     page = auth_client.get("/").text
     label = f"{today.day:02d}-{today.month:02d}-{today.year}"
-    assert f'<span class="balance-date">{label}</span>' in page
+    assert f'>{label}</button>' in page
     with auth_client.app.state.db.connect() as conn:
         saved = conn.execute("SELECT date_format FROM users WHERE id = 1").fetchone()[
             "date_format"

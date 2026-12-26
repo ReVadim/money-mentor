@@ -5,10 +5,35 @@
     <div class="balance-split">
         <div class="balance-left">
             {% if user["date_format"] != "none" %}
-            <div class="balance-date-wrap">
-                <span class="balance-date">{{ today | fmt_date(user["date_format"], lang) }}</span>
-                <input type="date" class="balance-date-input" value="{{ today.isoformat() }}"
-                       aria-label="{{ t('index.date') }}" data-date-picker>
+            <div class="balance-date-wrap" data-calendar
+                 data-months="{{ months | join('|') }}"
+                 data-weekdays="{{ weekdays | join('|') }}"
+                 data-today="{{ today.isoformat() }}">
+                <button type="button" class="balance-date" data-calendar-toggle
+                        aria-haspopup="true" aria-expanded="false"
+                        style="background: transparent; border: none; padding: 0;">{{ today | fmt_date(user["date_format"], lang) }}</button>
+                <div class="calendar-pop" data-calendar-pop hidden>
+                    <div class="cal-head">
+                        <button type="button" class="cal-nav" data-calendar-prev aria-label="‹">‹</button>
+                        <span class="cal-title" data-calendar-title>{{ month_name }} {{ today.year }}</span>
+                        <button type="button" class="cal-nav" data-calendar-next aria-label="›">›</button>
+                        <button type="button" class="cal-close" data-calendar-close aria-label="{{ t('calc.close') }}">×</button>
+                    </div>
+                    <div class="cal-grid" data-calendar-grid>
+                        {% for wd in weekdays %}
+                        <span class="cal-wd">{{ wd }}</span>
+                        {% endfor %}
+                        {% for week in cal_weeks %}
+                            {% for day in week %}
+                                {% if day %}
+                                <span class="cal-day{% if day == today.day %} cal-today{% endif %}">{{ day }}</span>
+                                {% else %}
+                                <span class="cal-day cal-empty"></span>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
             </div>
             {% endif %}
             <div class="balance-main">

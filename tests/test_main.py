@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from app.clock import local_today
 from app.ledger import add_transaction, balance
-from app.routers.templates import RU_MONTHS, format_date
+from app.routers.templates import RU_MONTHS, RU_MONTHS_FULL, format_date
 from app.schedule import effective_date
 
 LINE_RE = re.compile(r'<p class="debit-line"[^>]*><span>([^<]+) -</span><span>([^<]+)</span></p>')
@@ -28,11 +28,26 @@ def test_main_shows_current_date_in_left_column(auth_client):
     today = local_today("Europe/Moscow")
     page = auth_client.get("/").text
     expected = format_date(today, "long", "ru")
-    assert f'<span class="balance-date">{expected}</span>' in page
-    assert f'class="balance-date-input" value="{today.isoformat()}"' in page
-    assert "data-date-picker" in page
+    assert f'>{expected}</button>' in page
+    assert 'data-calendar-toggle' in page
     assert page.index("balance-date-wrap") < page.index("balance-value")
     assert "/calendar" not in page
+    assert 'type="date"' not in page
+    assert "data-date-picker" not in page
+
+
+def test_main_calendar_dropdown_markup(auth_client):
+    today = local_today("Europe/Moscow")
+    page = auth_client.get("/").text
+    assert 'class="calendar-pop" data-calendar-pop hidden' in page
+    title = f'<span class="cal-title" data-calendar-title>{RU_MONTHS_FULL[today.month - 1]} '
+    assert f"{title}{today.year}</span>" in page
+    assert 'data-calendar-prev' in page and 'data-calendar-next' in page
+    assert 'data-calendar-close' in page
+    assert f'<span class="cal-day cal-today">{today.day}</span>' in page
+    assert ">ОК<" not in page and ">Отмена<" not in page
+    for wd in ("пн", "вт", "ср", "чт", "пт", "сб", "вс"):
+        assert f'<span class="cal-wd">{wd}</span>' in page
 
 
 def test_balance_sums_all_transaction_types(auth_client):
