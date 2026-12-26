@@ -123,6 +123,48 @@ def password_form(request: Request, user=Depends(require_user), saved: str = "",
     )
 
 
+def _render_initial_balance(request: Request, lang: str, user, value: str = "", error=None):
+    return templates.TemplateResponse(
+        request,
+        "initial_balance.html",
+        _ctx(request, lang, user, {"value": value, "error": error}),
+    )
+
+
+@router.get("/settings/initial-balance")
+def initial_balance_form(request: Request, user=Depends(require_user)):
+    if user["initial_balance"] is not None:
+        return RedirectResponse("/settings", status_code=303)
+    lang = _lang(request)
+    return _render_initial_balance(request, lang, user)
+
+
+@router.post("/settings/initial-balance")
+def set_initial_balance(
+    request: Request,
+    user=Depends(require_user),
+    amount: str = Form(""),
+):
+    if user["initial_balance"] is not None:
+        return RedirectResponse("/settings", status_code=303)
+    lang = _lang(request)
+    raw = amount.strip().replace(" ", "")
+    try:
+        value = int(raw)
+    except ValueError:
+        value = None
+    if value is None or value < 0:
+        return _render_initial_balance(
+            request, lang, user, value=amount, error=translate(lang, "initial.error_amount")
+        )
+    with request.app.state.db.connect() as conn:
+        conn.execute(
+            "UPDATE users SET initial_balance = ? WHERE id = ? AND initial_balance IS NULL",
+            (value, user["id"]),
+        )
+    return RedirectResponse("/", status_code=303)
+
+
 @router.get("/settings/delete-account")
 def delete_account_form(request: Request, user=Depends(require_user)):
     lang = _lang(request)

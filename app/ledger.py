@@ -2,12 +2,16 @@ from datetime import date
 
 
 def balance(conn, user_id: int) -> int:
+    user = conn.execute(
+        "SELECT initial_balance FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    initial = user["initial_balance"] if user is not None and user["initial_balance"] else 0
     row = conn.execute(
         "SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE -amount END), 0) AS b "
         "FROM transactions WHERE user_id = ?",
         (user_id,),
     ).fetchone()
-    return row["b"]
+    return initial + row["b"]
 
 
 def add_transaction(

@@ -6,6 +6,15 @@
     <h1 class="page-title">{{ t("settings.title") }}</h1>
 </section>
 
+{% if user["initial_balance"] is none %}
+<a class="card row-card" href="/settings/initial-balance">
+    <span>
+        <span class="row-card-title">{{ t("settings.initial_balance") }}</span>
+    </span>
+    <span class="row-card-arrow">→</span>
+</a>
+{% endif %}
+
 <a class="card row-card" href="/settings/profile">
     <span>
         <span class="row-card-title">{{ t("settings.profile") }}</span>

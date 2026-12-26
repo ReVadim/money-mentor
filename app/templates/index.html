@@ -39,6 +39,9 @@
             {% endif %}
             <div class="balance-main">
                 <p class="balance-value" style="color: {{ state.color }}">{% if balance_value < 0 %}- {% endif %}{{ balance_value | abs | num }}</p>
+                {% if user["initial_balance"] is none %}
+                <a class="initial-hint" href="/settings/initial-balance">{{ t("index.set_initial") }}</a>
+                {% endif %}
                 {% if not day_groups %}
                 <p class="muted">{{ t("index.no_upcoming") }}</p>
                 {% endif %}
