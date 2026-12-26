@@ -4,6 +4,18 @@
 {% block content %}
 <div class="page-top">{{ back_link("/settings") }}</div>
 <section class="card delete-card">
+    <h1 class="page-title">{{ t("reset.title") }}</h1>
+    <p class="error">{{ t("reset.warning") }}</p>
+    {% if reset_done %}
+    <p class="ok-note">{{ t("reset.done") }}</p>
+    {% endif %}
+    <form class="delete-actions" method="post" action="/settings/reset-stats">
+        <button type="submit" class="btn-primary btn-danger-solid">{{ t("reset.btn") }}</button>
+        <a class="btn-small" href="/settings">{{ t("settings.delete_cancel") }}</a>
+    </form>
+</section>
+
+<section class="card delete-card">
     <h1 class="page-title">{{ t("settings.delete_title") }}</h1>
     <p class="error">{{ t("settings.delete_warning") }}</p>
     {% if error %}

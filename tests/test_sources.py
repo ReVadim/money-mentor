@@ -161,3 +161,28 @@ def test_delete_source_keeps_transaction(auth_client):
         tx = conn.execute("SELECT * FROM transactions").fetchone()
         assert balance(conn, 1) == 7000
     assert tx["income_source_id"] is None
+
+
+def test_icon_choices_include_taxi_and_green_card(auth_client):
+    page = auth_client.get("/add/source").text
+    assert "🚕" in page
+    assert 'value="card_green"' in page
+    assert "16a34a" in page
+
+
+def test_create_source_with_taxi_and_green_card(auth_client):
+    _create_source(auth_client, short="Такси", icon="🚕")
+    _create_source(auth_client, short="Вторая карта", icon="card_green")
+    with auth_client.app.state.db.connect() as conn:
+        icons = [r["icon"] for r in conn.execute("SELECT icon FROM income_sources ORDER BY id")]
+    assert icons == ["🚕", "card_green"]
+    page = auth_client.get("/add").text
+    assert "Такси" in page
+    assert "Вторая карта" in page
+    assert "<svg" in page
+    history = auth_client.post(
+        "/add", data={"amount": "1000", "source_id": "2"}, follow_redirects=False
+    )
+    assert history.status_code == 303
+    page = auth_client.get("/history").text
+    assert "<svg" in page

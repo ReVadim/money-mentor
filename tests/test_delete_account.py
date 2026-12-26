@@ -136,3 +136,63 @@ def test_auto_income_deleted_with_user(make_client):
     client.post("/settings/delete-account", data={"confirm": "удалить"})
     with client.app.state.db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) AS c FROM auto_incomes").fetchone()["c"] == 0
+
+
+def test_settings_tile_title_erase_delete(auth_client):
+    page = auth_client.get("/settings").text
+    assert "Стереть / Удалить аккаунт" in page
+
+
+def test_reset_stats_page_warning_and_buttons(auth_client):
+    page = auth_client.get("/settings/delete-account").text
+    assert "Стереть статистику" in page
+    assert 'action="/settings/reset-stats"' in page
+    assert ">Стереть</button>" in page
+    assert ">Отмена</a>" in page
+    assert "безвозвратно" in page
+
+
+def test_reset_stats_clears_operations_keeps_setup(auth_client):
+    from datetime import date
+
+    from app.ledger import balance
+
+    auth_client.post("/settings/initial-balance", data={"amount": "10000"})
+    auth_client.post("/add", data={"amount": "5000"})
+    auth_client.post("/minus", data={"amount": "2000"})
+    today = date.today()
+    db = auth_client.app.state.db
+    with db.connect() as conn:
+        conn.execute(
+            "INSERT INTO fixed_payments (user_id, day, amount, name, created_at) "
+            "VALUES (1, ?, 1000, 'p', '2020-01-01 00:00:00')",
+            (today.day,),
+        )
+        conn.execute(
+            "INSERT INTO auto_incomes (user_id, name, amount, day_of_month, weekdays,"
+            " created_at) VALUES (1, 'sal', 25000, ?, '', '2020-01-01 00:00:00')",
+            (today.day,),
+        )
+    auth_client.get("/")
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) AS c FROM transactions").fetchone()["c"] > 0
+    resp = auth_client.post("/settings/reset-stats", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/settings/delete-account?reset=1"
+    page = auth_client.get("/settings/delete-account?reset=1").text
+    assert "Статистика стёрта" in page
+    page = auth_client.get("/").text
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) AS c FROM transactions").fetchone()["c"] == 0
+        assert balance(conn, 1) == 10000
+        assert conn.execute("SELECT COUNT(*) AS c FROM fixed_payments").fetchone()["c"] == 1
+        assert conn.execute("SELECT COUNT(*) AS c FROM auto_incomes").fetchone()["c"] == 1
+    assert ">10 000</p>" in page
+    forecast_page = auth_client.get("/forecast").text
+    assert "Прогноз становится точнее с накоплением статистики" in forecast_page
+
+
+def test_reset_stats_requires_auth(make_client):
+    resp = make_client().post("/settings/reset-stats", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/login"

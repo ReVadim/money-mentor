@@ -45,7 +45,7 @@
                 <select id="ai-source" name="source_id">
                     <option value="">{{ t("auto_income.no_source") }}</option>
                     {% for s in sources %}
-                    <option value="{{ s.id }}">{{ s.icon }} {{ s.short_name }}</option>
+                    <option value="{{ s.id }}">{{ source_icon_text(s.icon) }} {{ s.short_name }}</option>
                     {% endfor %}
                 </select>
             </div>

@@ -1,8 +1,11 @@
+import html
 from datetime import date
 
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 
 from ..config import STATIC_VERSION
+from ..sources import CUSTOM_ICONS
 from ..themes import empty_theme_state, theme_state
 
 RU_MONTHS = (
@@ -95,6 +98,18 @@ def day_month(value: date, lang: str) -> str:
     return f"{value.day} {months[value.month - 1]}"
 
 
+def source_icon(icon: str | None) -> Markup:
+    if icon in CUSTOM_ICONS:
+        return Markup(CUSTOM_ICONS[icon])
+    return Markup(html.escape(icon or ""))
+
+
+def source_icon_text(icon: str | None) -> str:
+    if icon == "card_green":
+        return "💳"
+    return icon or ""
+
+
 def theme_ctx(request):
     user = getattr(request.state, "user", None)
     return theme_state(user) if user is not None else empty_theme_state()
@@ -107,3 +122,5 @@ templates.env.filters["day_month"] = day_month
 templates.env.filters["fmt_date"] = format_date
 templates.env.globals["theme_state"] = theme_ctx
 templates.env.globals["static_version"] = STATIC_VERSION
+templates.env.globals["source_icon"] = source_icon
+templates.env.globals["source_icon_text"] = source_icon_text

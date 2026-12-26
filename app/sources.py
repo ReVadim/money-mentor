@@ -1,4 +1,27 @@
-ICON_CHOICES = ("💳", "🏦", "💼", "🏠", "📈", "💰", "🎁", "🧾", "💵", "🪙")
+CUSTOM_ICONS = {
+    "card_green": (
+        '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" '
+        'style="vertical-align: -0.15em">'
+        '<rect x="2" y="5" width="20" height="14" rx="3" fill="#16a34a"/>'
+        '<rect x="2" y="8.5" width="20" height="3" fill="#052e16"/>'
+        '<rect x="5" y="14" width="6" height="2" rx="1" fill="#bbf7d0"/>'
+        "</svg>"
+    ),
+}
+ICON_CHOICES = (
+    "💳",
+    "card_green",
+    "🚕",
+    "🏦",
+    "💼",
+    "🏠",
+    "📈",
+    "💰",
+    "🎁",
+    "🧾",
+    "💵",
+    "🪙",
+)
 SHORT_MAX = 12
 NAME_MAX = 40
 

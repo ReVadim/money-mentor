@@ -148,7 +148,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "initial.amount": "Сумма",
         "initial.save": "Сохранить",
         "initial.error_amount": "Введите целую сумму не меньше нуля.",
-        "settings.delete_title": "Удалить аккаунт",
+        "settings.delete_title": "Стереть / Удалить аккаунт",
+        "reset.title": "Стереть статистику",
+        "reset.warning": (
+            "Все операции (пополнения, расходы, списания, автопоступления) и статистика "
+            "прогноза будут стёрты безвозвратно. Баланс вернётся к начальному "
+            "(0, если он не задан). Настройки, константные платежи, автопоступления "
+            "и источники сохранятся."
+        ),
+        "reset.btn": "Стереть",
+        "reset.done": "Статистика стёрта.",
         "settings.delete_warning": "Вся информация будет удалена безвозвратно.",
         "settings.delete_confirm_label": "Введите слово «удалить» для подтверждения",
         "settings.delete_btn": "Удалить",
@@ -318,7 +327,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "initial.amount": "Amount",
         "initial.save": "Save",
         "initial.error_amount": "Enter a whole amount of zero or more.",
-        "settings.delete_title": "Delete account",
+        "settings.delete_title": "Erase / Delete account",
+        "reset.title": "Erase statistics",
+        "reset.warning": (
+            "All operations (income, expenses, debits, auto income) and forecast "
+            "statistics will be permanently erased. The balance returns to the starting "
+            "balance (0 if not set). Settings, fixed payments, auto income and sources "
+            "are kept."
+        ),
+        "reset.btn": "Erase",
+        "reset.done": "Statistics erased.",
         "settings.delete_warning": "All information will be permanently deleted.",
         "settings.delete_confirm_label": "Type the word «delete» to confirm",
         "settings.delete_btn": "Delete",

@@ -166,13 +166,27 @@ def set_initial_balance(
 
 
 @router.get("/settings/delete-account")
-def delete_account_form(request: Request, user=Depends(require_user)):
+def delete_account_form(request: Request, user=Depends(require_user), reset: str = ""):
     lang = _lang(request)
     return templates.TemplateResponse(
         request,
         "delete_account.html",
-        _ctx(request, lang, user, {"error": None}),
+        _ctx(request, lang, user, {"error": None, "reset_done": bool(reset)}),
     )
+
+
+@router.post("/settings/reset-stats")
+def reset_stats(request: Request, user=Depends(require_user)):
+    stamp = local_today(user["timezone"]).isoformat() + " 23:59:59"
+    with request.app.state.db.connect() as conn:
+        conn.execute("DELETE FROM transactions WHERE user_id = ?", (user["id"],))
+        conn.execute(
+            "UPDATE fixed_payments SET created_at = ? WHERE user_id = ?", (stamp, user["id"])
+        )
+        conn.execute(
+            "UPDATE auto_incomes SET created_at = ? WHERE user_id = ?", (stamp, user["id"])
+        )
+    return RedirectResponse("/settings/delete-account?reset=1", status_code=303)
 
 
 @router.post("/settings/delete-account")

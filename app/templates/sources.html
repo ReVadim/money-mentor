@@ -24,7 +24,7 @@
             {% for icon in icons %}
             <label class="icon-option">
                 <input type="radio" name="icon" value="{{ icon }}" {% if loop.first %}checked{% endif %}>
-                <span>{{ icon }}</span>
+                <span>{{ source_icon(icon) }}</span>
             </label>
             {% endfor %}
         </div>
@@ -40,7 +40,7 @@
         {% for s in sources %}
         <li class="source-row">
             <span class="source-row-info">
-                <span class="src-icon">{{ s["icon"] }}</span>
+                <span class="src-icon">{{ source_icon(s["icon"]) }}</span>
                 {{ s["short_name"] }}
                 {% if s["name"] %}<span class="muted-inline">{{ s["name"] }}</span>{% endif %}
             </span>

@@ -27,7 +27,7 @@
                     <option value="">{{ t("auto_income.no_source") }}</option>
                     {% for s in sources %}
                     <option value="{{ s.id }}" {% if row.income_source_id == s.id %}selected{% endif %}>
-                        {{ s.icon }} {{ s.short_name }}
+                        {{ source_icon_text(s.icon) }} {{ s.short_name }}
                     </option>
                     {% endfor %}
                 </select>

@@ -384,6 +384,15 @@ body {
     margin-top: 8px;
 }
 
+.delete-card + .delete-card {
+    margin-top: 12px;
+}
+
+.src-icon svg {
+    display: inline-block;
+    vertical-align: -0.15em;
+}
+
 .delete-card .btn-primary:disabled {
     opacity: 0.45;
     cursor: not-allowed;

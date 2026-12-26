@@ -21,7 +21,7 @@
         <div class="sources" data-sources>
             {% for s in sources %}
             <button type="button" class="source-btn" data-source-id="{{ s["id"] }}">
-                <span class="src-icon">{{ s["icon"] }}</span> {{ s["short_name"] }}
+                <span class="src-icon">{{ source_icon(s["icon"]) }}</span> {{ s["short_name"] }}
             </button>
             {% endfor %}
         </div>
