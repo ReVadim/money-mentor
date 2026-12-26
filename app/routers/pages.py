@@ -1,4 +1,3 @@
-import calendar as pycalendar
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -13,7 +12,7 @@ from ..i18n import HELP_SECTIONS, translate
 from ..indicators import state_for
 from ..ledger import balance
 from ..schedule import next_payment
-from .templates import EN_MONTHS_FULL, RU_MONTHS_FULL, templates
+from .templates import templates
 
 router = APIRouter()
 
@@ -79,33 +78,6 @@ def index(request: Request, lang: str | None = Query(default=None)):
 @router.get("/lang/{code}")
 def set_lang(code: str):
     return RedirectResponse(f"/?lang={code}", status_code=303)
-
-
-@router.get("/calendar")
-def calendar_page(request: Request):
-    user = current_user(request)
-    if user is None:
-        return RedirectResponse("/login", status_code=303)
-    lang = lang_from_request(request, None)
-    today = local_today(user["timezone"])
-    first_weekday, days_count = pycalendar.monthrange(today.year, today.month)
-    cells = [None] * first_weekday + list(range(1, days_count + 1))
-    while len(cells) % 7:
-        cells.append(None)
-    weeks = [cells[i : i + 7] for i in range(0, len(cells), 7)]
-    month_name = (EN_MONTHS_FULL if lang == "en" else RU_MONTHS_FULL)[today.month - 1]
-    return templates.TemplateResponse(
-        request,
-        "calendar.html",
-        {
-            "lang": lang,
-            "user": user,
-            "t": lambda key: translate(lang, key),
-            "today": today,
-            "weeks": weeks,
-            "month_name": month_name,
-        },
-    )
 
 
 @router.get("/offline")

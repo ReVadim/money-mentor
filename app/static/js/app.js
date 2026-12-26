@@ -98,11 +98,37 @@ if (installButton) {
 
 const userMenu = document.querySelector("[data-user-menu]");
 if (userMenu) {
+    const menuToggle = userMenu.querySelector("[data-user-menu-toggle]");
+    const menuPanel = userMenu.querySelector("[data-user-menu-panel]");
+    const setMenuOpen = (open) => {
+        menuPanel.hidden = !open;
+        menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    menuToggle.addEventListener("click", () => {
+        setMenuOpen(menuPanel.hidden);
+    });
     document.addEventListener("click", (event) => {
-        if (userMenu.open && !userMenu.contains(event.target)) userMenu.open = false;
+        if (!menuPanel.hidden && !userMenu.contains(event.target)) setMenuOpen(false);
     });
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") userMenu.open = false;
+        if (event.key === "Escape") setMenuOpen(false);
+    });
+}
+
+const datePicker = document.querySelector("[data-date-picker]");
+if (datePicker) {
+    const pickerToday = datePicker.value;
+    datePicker.addEventListener("click", () => {
+        if (typeof datePicker.showPicker === "function") {
+            try {
+                datePicker.showPicker();
+            } catch (error) {
+                // native picker unavailable - input stays clickable
+            }
+        }
+    });
+    datePicker.addEventListener("change", () => {
+        datePicker.value = pickerToday;
     });
 }
 

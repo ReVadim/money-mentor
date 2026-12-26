@@ -28,8 +28,11 @@ def test_main_shows_current_date_in_left_column(auth_client):
     today = local_today("Europe/Moscow")
     page = auth_client.get("/").text
     expected = format_date(today, "long", "ru")
-    assert f'<a class="balance-date" href="/calendar">{expected}</a>' in page
-    assert page.index("balance-date") < page.index("balance-value")
+    assert f'<span class="balance-date">{expected}</span>' in page
+    assert f'class="balance-date-input" value="{today.isoformat()}"' in page
+    assert "data-date-picker" in page
+    assert page.index("balance-date-wrap") < page.index("balance-value")
+    assert "/calendar" not in page
 
 
 def test_balance_sums_all_transaction_types(auth_client):
@@ -51,7 +54,7 @@ def _add_upcoming(auth_client, add_payment, offset_days, amount):
 
 def test_main_screen_zero_balance_no_payments(auth_client):
     page = auth_client.get("/").text
-    assert "0 ₽" in page
+    assert '<p class="balance-value" style="color: hsl(142, 60%, 52%)">0</p>' in page
     assert "frame-ok" in page
     assert "Константных платежей пока нет" in page
 
@@ -69,7 +72,7 @@ def test_main_screen_positive_green(auth_client, add_payment):
     auth_client.post("/add", data={"amount": "29400"})
     occ = _add_upcoming(auth_client, add_payment, 3, 1000)
     page = auth_client.get("/").text
-    assert "29 400 ₽" in page
+    assert ">29 400</p>" in page
     assert "frame-ok" in page
     label = f"{occ.day} {RU_MONTHS[occ.month - 1]}"
     assert (label, "1 000") in debit_lines(page)
@@ -80,7 +83,7 @@ def test_main_screen_negative_debt(auth_client, add_payment):
     auth_client.post("/minus", data={"amount": "7000"})
     page = auth_client.get("/").text
     assert "frame-debt" in page
-    assert "- 2 000 ₽" in page
+    assert ">- 2 000</p>" in page
     assert "Задолженность" in page
 
 

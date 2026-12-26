@@ -36,6 +36,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 html {
     height: 100%;
 }
@@ -104,19 +108,15 @@ body {
     position: relative;
 }
 
-.user-menu > summary {
-    list-style: none;
+.user-menu-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    line-height: inherit;
     cursor: pointer;
     user-select: none;
-    display: inline-block;
-}
-
-.user-menu > summary::-webkit-details-marker {
-    display: none;
-}
-
-.user-menu > summary::marker {
-    content: "";
+    -webkit-tap-highlight-color: transparent;
 }
 
 .user-menu-panel {
@@ -154,11 +154,6 @@ body {
 .user-menu-lang a:hover {
     color: var(--text);
     background: var(--panel-edge);
-}
-
-.user-menu-lang a.current {
-    color: var(--accent);
-    background: var(--accent-soft);
 }
 
 .user-menu-panel form {
@@ -917,29 +912,46 @@ body {
     max-width: 100%;
 }
 
+.balance-date-wrap {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--panel-edge);
+    margin-bottom: 8px;
+}
+
 .balance-date {
     display: block;
-    color: var(--need);
+    color: #000000;
     font-size: clamp(9px, 2.8vw, 13px);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     line-height: 1.5;
-    text-align: left;
     text-decoration: none;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--panel-edge);
-    margin-bottom: 8px;
+}
+
+.balance-date-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    opacity: 0;
     cursor: pointer;
+    font-size: 16px;
 }
 
 .balance-split {
     display: flex;
-    gap: 14px;
+    gap: 10px;
     text-align: center;
 }
 
 .balance-left {
-    flex: 1 1 0;
+    flex: 3 1 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -956,8 +968,7 @@ body {
 }
 
 .balance-right {
-    flex: 0 1 auto;
-    max-width: 50%;
+    flex: 2 1 0;
     min-width: 0;
     max-height: 176px;
     overflow-y: auto;
@@ -967,7 +978,7 @@ body {
     flex-direction: column;
     gap: 6px;
     border-left: 1px solid var(--panel-edge);
-    padding-left: 10px;
+    padding-left: 8px;
     text-align: left;
 }
 
@@ -1236,40 +1247,6 @@ body {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.3;
-}
-
-.calendar-card {
-    text-align: center;
-}
-
-.cal-title {
-    font-size: 18px;
-    margin-bottom: 14px;
-}
-
-.cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-}
-
-.cal-wd {
-    color: var(--muted);
-    font-size: 12px;
-    padding: 4px 0 8px;
-}
-
-.cal-day {
-    padding: 10px 0;
-    border-radius: 8px;
-    font-size: 15px;
-    font-variant-numeric: tabular-nums;
-}
-
-.cal-today {
-    background: var(--accent);
-    color: #06251f;
-    font-weight: 700;
 }
 
 .settings-form {

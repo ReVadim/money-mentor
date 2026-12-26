@@ -106,7 +106,7 @@ def test_index_processes_missed_debits(auth_client):
     with auth_client.app.state.db.connect() as conn:
         add_fixed(conn, 1, yesterday.day, 25000)
     page = auth_client.get("/").text
-    assert "- 50 000 ₽" in page
+    assert ">- 50 000</p>" in page
     with auth_client.app.state.db.connect() as conn:
         rows = debits(conn)
     assert len(rows) == 2
@@ -123,9 +123,9 @@ def test_debited_today_hides_today_payment(auth_client):
         assert today.isoformat() in {r["occurred_on"] for r in rows}
 
     page = auth_client.get("/").text
-    assert "- 2 000 ₽" in page
+    assert ">- 2 000</p>" in page
     assert "Константных платежей пока нет" in page
-    assert "1 000 ₽" not in page
+    assert "1 000" not in page
 
     with db.connect() as conn:
         assert debited_today(conn, 1, today)

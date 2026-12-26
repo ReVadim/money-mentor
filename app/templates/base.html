@@ -16,19 +16,23 @@
 <div class="app-frame">
     <header class="app-header">
         {% if user %}
-        <details class="user-menu" data-user-menu>
-            <summary class="brand-logo">M<span>M</span></summary>
-            <div class="user-menu-panel">
+        <div class="user-menu" data-user-menu>
+            <button type="button" class="brand-logo user-menu-toggle" data-user-menu-toggle
+                    aria-haspopup="true" aria-expanded="false">M<span>M</span></button>
+            <div class="user-menu-panel" data-user-menu-panel hidden>
                 <div class="user-menu-lang">
-                    <a href="/lang/ru" class="{{ 'current' if lang == 'ru' else '' }}">RU</a>
-                    <a href="/lang/en" class="{{ 'current' if lang == 'en' else '' }}">EN</a>
+                    {% if lang == "ru" %}
+                    <a href="/lang/en">EN</a>
+                    {% else %}
+                    <a href="/lang/ru">RU</a>
+                    {% endif %}
                 </div>
                 <button type="button" id="install-btn" class="install-btn" hidden>{{ t("app.install") }}</button>
                 <form method="post" action="/logout">
                     <button type="submit" class="btn-link">{{ t("auth.logout") }}</button>
                 </form>
             </div>
-        </details>
+        </div>
         <a href="/help" class="help-link" title="{{ t('nav.help') }}">?</a>
         {% else %}
         <div class="brand">

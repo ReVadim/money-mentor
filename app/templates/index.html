@@ -5,12 +5,14 @@
     <div class="balance-split">
         <div class="balance-left">
             {% if user["date_format"] != "none" %}
-            <a class="balance-date" href="/calendar">{{ today | fmt_date(user["date_format"], lang) }}</a>
+            <div class="balance-date-wrap">
+                <span class="balance-date">{{ today | fmt_date(user["date_format"], lang) }}</span>
+                <input type="date" class="balance-date-input" value="{{ today.isoformat() }}"
+                       aria-label="{{ t('index.date') }}" data-date-picker>
+            </div>
             {% endif %}
             <div class="balance-main">
-                <p class="balance-value" style="color: {{ state.color }}">
-                    {%- if balance_value < 0 %}- {% endif %}{{ balance_value | abs | rub }}
-                </p>
+                <p class="balance-value" style="color: {{ state.color }}">{% if balance_value < 0 %}- {% endif %}{{ balance_value | abs | num }}</p>
                 {% if not day_groups %}
                 <p class="muted">{{ t("index.no_upcoming") }}</p>
                 {% endif %}

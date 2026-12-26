@@ -6,21 +6,29 @@ def test_login_shows_full_brand(make_client):
 
 def test_header_shows_mm_logo(auth_client):
     page = auth_client.get("/").text
-    assert 'class="brand-logo">M<span>M</span>' in page
+    assert 'class="brand-logo user-menu-toggle"' in page
+    assert '>M<span>M</span></button>' in page
     assert 'class="brand-name"' not in page
 
 
 def test_header_user_menu_holds_lang_and_logout(auth_client):
     page = auth_client.get("/").text
     assert page.index("data-user-menu") < page.index('class="help-link"')
-    assert '<summary class="brand-logo">M<span>M</span></summary>' in page
-    panel = page.split("user-menu-panel", 1)[1].split("</details>", 1)[0]
+    panel = page.split("data-user-menu-panel", 1)[1].split("</form>", 1)[0]
     assert 'action="/logout"' in panel
     assert 'class="btn-link"' in panel
     assert 'class="logout-btn"' not in page
-    assert 'href="/lang/ru"' in panel
     assert 'href="/lang/en"' in panel
+    assert 'href="/lang/ru"' not in panel
     assert 'id="install-btn"' in panel
+
+
+def test_header_lang_menu_shows_only_other_language(auth_client):
+    auth_client.cookies.set("lang", "en")
+    page = auth_client.get("/").text
+    panel = page.split("data-user-menu-panel", 1)[1].split("</form>", 1)[0]
+    assert 'href="/lang/ru"' in panel
+    assert 'href="/lang/en"' not in panel
 
 
 def test_header_hides_login_and_disclosure(auth_client):
@@ -29,8 +37,10 @@ def test_header_hides_login_and_disclosure(auth_client):
     assert "owner" not in header
     assert "▾" not in header
     assert "user-menu-caret" not in page
-    assert "user-menu-toggle" not in page
+    assert "<details" not in header
+    assert "<summary" not in header
     assert "header-actions" not in page
+    assert 'data-user-menu-panel hidden' in header
 
 
 def test_logout_not_in_plain_header_for_guest(make_client):

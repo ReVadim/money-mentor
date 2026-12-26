@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "mm-cache-v6";
+const CACHE = "mm-cache-v7";
 const ASSETS = [
     "/offline",
     "/static/css/app.css",
