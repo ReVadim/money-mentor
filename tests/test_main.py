@@ -35,8 +35,8 @@ def test_main_shows_current_date_in_left_column(auth_client):
     assert 'data-calendar-toggle' in page
     assert '<div class="balance-divider"></div>' in page
     assert page.index("balance-date-wrap") < page.index("balance-value")
-    assert '<link rel="stylesheet" href="/static/css/app.css?v=13">' in page
-    assert '<script src="/static/js/app.js?v=13" defer></script>' in page
+    assert '<link rel="stylesheet" href="/static/css/app.css?v=14">' in page
+    assert '<script src="/static/js/app.js?v=14" defer></script>' in page
     assert "/calendar" not in page
     assert 'type="date"' not in page
     assert "data-date-picker" not in page
@@ -68,7 +68,7 @@ def test_balance_sums_all_transaction_types(auth_client):
 def _add_upcoming(auth_client, add_payment, offset_days, amount):
     today = date.today()
     target = today + timedelta(days=offset_days)
-    day = min(target.day, 28)
+    day = target.day
     add_payment(auth_client, day, amount)
     return effective_date(target.year, target.month, day)
 
@@ -140,7 +140,7 @@ def test_debit_column_shows_multiple_payments(auth_client, add_payment):
 def test_debit_column_groups_same_day(auth_client, add_payment):
     today = date.today()
     target = today + timedelta(days=3)
-    day = min(target.day, 28)
+    day = target.day
     occ = effective_date(target.year, target.month, day)
     add_payment(auth_client, day, 1000)
     add_payment(auth_client, day, 1500)

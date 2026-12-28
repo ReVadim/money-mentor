@@ -25,6 +25,11 @@ def _lang(request: Request) -> str:
     return lang_from_request(request, None)
 
 
+def _is_demo(request: Request, user) -> bool:
+    demo_login = request.app.state.settings.demo_login
+    return bool(demo_login) and user["login"] == demo_login
+
+
 def _ctx(request: Request, lang: str, user, extra: dict) -> dict:
     return {
         "lang": lang,
@@ -38,7 +43,9 @@ def _ctx(request: Request, lang: str, user, extra: dict) -> dict:
 def settings_tiles(request: Request, user=Depends(require_user), erased: str = ""):
     lang = _lang(request)
     return templates.TemplateResponse(
-        request, "settings.html", _ctx(request, lang, user, {"erased": bool(erased)})
+        request,
+        "settings.html",
+        _ctx(request, lang, user, {"erased": bool(erased), "is_demo": _is_demo(request, user)}),
     )
 
 
@@ -116,6 +123,8 @@ def update_profile(
 
 @router.get("/settings/password")
 def password_form(request: Request, user=Depends(require_user), saved: str = "", err: str = ""):
+    if _is_demo(request, user):
+        return RedirectResponse("/settings", status_code=303)
     lang = _lang(request)
     error = translate(lang, ERR_KEYS[err]) if err in ERR_KEYS else None
     return templates.TemplateResponse(
@@ -169,6 +178,8 @@ def set_initial_balance(
 
 @router.get("/settings/delete-account")
 def delete_account_form(request: Request, user=Depends(require_user)):
+    if _is_demo(request, user):
+        return RedirectResponse("/settings", status_code=303)
     lang = _lang(request)
     return templates.TemplateResponse(
         request,
@@ -179,6 +190,8 @@ def delete_account_form(request: Request, user=Depends(require_user)):
 
 @router.get("/settings/erase-all")
 def erase_all_form(request: Request, user=Depends(require_user)):
+    if _is_demo(request, user):
+        return RedirectResponse("/settings", status_code=303)
     lang = _lang(request)
     return templates.TemplateResponse(
         request, "erase_all.html", _ctx(request, lang, user, {})
@@ -187,6 +200,8 @@ def erase_all_form(request: Request, user=Depends(require_user)):
 
 @router.post("/settings/erase-all")
 def erase_all(request: Request, user=Depends(require_user)):
+    if _is_demo(request, user):
+        return RedirectResponse("/settings", status_code=303)
     with request.app.state.db.connect() as conn:
         conn.execute("DELETE FROM transactions WHERE user_id = ?", (user["id"],))
         conn.execute("DELETE FROM auto_incomes WHERE user_id = ?", (user["id"],))
@@ -203,6 +218,8 @@ def erase_all(request: Request, user=Depends(require_user)):
 
 @router.post("/settings/delete-account")
 def delete_account(request: Request, user=Depends(require_user), confirm: str = Form("")):
+    if _is_demo(request, user):
+        return RedirectResponse("/settings", status_code=303)
     lang = _lang(request)
     word = "delete" if lang == "en" else "удалить"
     if confirm.strip().lower() != word:
@@ -230,6 +247,8 @@ def change_password(
     new: str = Form(""),
     confirm: str = Form(""),
 ):
+    if _is_demo(request, user):
+        return RedirectResponse("/settings", status_code=303)
     if not verify_password(current, user["password_hash"]):
         return RedirectResponse("/settings/password?err=pw_current", status_code=303)
     if len(new) < 6:

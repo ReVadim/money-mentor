@@ -100,9 +100,9 @@ def test_history_swap_reversed_range(auth_client):
     assert resp.status_code == 200
 
 
-def test_seed_demo_cli(tmp_env, make_client):
+def test_seed_demo_cli(tmp_env, make_client, create_admin):
     client = make_client()
-    client.post("/register", data={"username": "owner", "password": "secret1"})
+    create_admin()
     import os
     import subprocess
     import sys

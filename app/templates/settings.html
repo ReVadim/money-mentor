@@ -41,12 +41,14 @@
     <span class="row-card-arrow">→</span>
 </a>
 
+{% if not is_demo %}
 <a class="card row-card" href="/settings/password">
     <span>
         <span class="row-card-title">{{ t("settings.password_title") }}</span>
     </span>
     <span class="row-card-arrow">→</span>
 </a>
+{% endif %}
 
 {% if user["role"] == "admin" %}
 <a class="card row-card" href="/admin">
@@ -57,11 +59,13 @@
 </a>
 {% endif %}
 
+{% if not is_demo %}
 <a class="card row-card delete-link" href="/settings/delete-account">
     <span>
         <span class="row-card-title">{{ t("settings.delete_title") }}</span>
     </span>
     <span class="row-card-arrow">→</span>
 </a>
+{% endif %}
 
 {% endblock %}

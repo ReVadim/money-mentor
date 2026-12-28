@@ -19,6 +19,12 @@
         <button type="submit" class="btn-primary">{{ t("auth.login_btn") }}</button>
 
         <p class="auth-alt"><a href="/register">{{ t("auth.no_account") }}</a></p>
+
+        {% if demo_enabled %}
+        <form method="post" action="/demo-login">
+            <button type="submit" class="btn-link">{{ t("demo.login_btn") }}</button>
+        </form>
+        {% endif %}
     </form>
 </div>
 {% endblock %}

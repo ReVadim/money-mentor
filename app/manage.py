@@ -11,6 +11,68 @@ from .db import Database
 from .security import hash_password
 
 BACKUP_KEEP = 14
+DEMO_INITIAL_BALANCE = 50000
+DEMO_PAYMENTS = [
+    (3, 34000),
+    (5, 15600),
+    (12, 9100),
+    (12, 46000),
+    (13, 13500),
+    (13, 75000),
+    (14, 5100),
+    (14, 10000),
+    (15, 18500),
+    (15, 2500),
+    (15, 72900),
+    (17, 43200),
+    (31, 83400),
+]
+
+
+def ensure_demo_user(conn, settings) -> int:
+    row = conn.execute(
+        "SELECT id FROM users WHERE login = ?", (settings.demo_login,)
+    ).fetchone()
+    password_hash = hash_password(settings.demo_password)
+    if row is None:
+        cursor = conn.execute(
+            "INSERT INTO users (login, password_hash, role, language, timezone, theme,"
+            " date_format, initial_balance) VALUES (?, ?, 'user', 'ru', ?, 'light', 'dmy', ?)",
+            (settings.demo_login, password_hash, settings.timezone, DEMO_INITIAL_BALANCE),
+        )
+        return cursor.lastrowid
+    conn.execute(
+        "UPDATE users SET password_hash = ?, role = 'user' WHERE id = ?",
+        (password_hash, row["id"]),
+    )
+    return row["id"]
+
+
+def wipe_user_data(conn, user_id: int) -> None:
+    conn.execute("DELETE FROM transactions WHERE user_id = ?", (user_id,))
+    conn.execute("DELETE FROM auto_incomes WHERE user_id = ?", (user_id,))
+    conn.execute("DELETE FROM fixed_payments WHERE user_id = ?", (user_id,))
+    conn.execute("DELETE FROM income_sources WHERE user_id = ?", (user_id,))
+
+
+def reset_demo_user_settings(conn, user_id: int) -> None:
+    conn.execute(
+        "UPDATE users SET initial_balance = ?, forecast_weeks = 2, theme = 'light',"
+        " theme_day_from = '07:00', theme_day_to = '21:30', date_format = 'dmy' WHERE id = ?",
+        (DEMO_INITIAL_BALANCE, user_id),
+    )
+
+
+def seed_demo_data(conn, user_id: int) -> tuple[int, int, int]:
+    conn.executemany(
+        "INSERT INTO fixed_payments (user_id, day, amount, name) VALUES (?, ?, ?, ?)",
+        [
+            (user_id, day, amount, f"demo {i + 1}")
+            for i, (day, amount) in enumerate(DEMO_PAYMENTS)
+        ],
+    )
+    incomes, expenses = _seed_demo_history(conn, user_id)
+    return len(DEMO_PAYMENTS), incomes, expenses
 
 
 def main() -> None:
@@ -19,7 +81,12 @@ def main() -> None:
     sub.add_parser("init-db", help="create database and apply migrations")
     sub.add_parser("list-users", help="list registered users")
     sub.add_parser("create-invite", help="generate a registration invite code")
+    create_admin = sub.add_parser("create-admin", help="create an administrator account")
+    create_admin.add_argument("login")
+    create_admin.add_argument("--password", default=None, help="password (prompted if omitted)")
+    create_admin.add_argument("--email", default=None, help="admin email (optional)")
     sub.add_parser("backup", help="create a timestamped SQLite backup copy")
+    sub.add_parser("reset-demo", help="recreate the demo account with fresh seeded data")
     reset = sub.add_parser("reset-password", help="set a new password for a user")
     reset.add_argument("login")
     reset.add_argument("--password", default=None, help="new password (prompted if omitted)")
@@ -37,6 +104,18 @@ def main() -> None:
 
     if args.command == "backup":
         print(f"backup written: {_backup(settings.data_dir, settings.db_path)}")
+        return
+
+    if args.command == "reset-demo":
+        with db.connect() as conn:
+            user_id = ensure_demo_user(conn, settings)
+            wipe_user_data(conn, user_id)
+            reset_demo_user_settings(conn, user_id)
+            payments, incomes, expenses = seed_demo_data(conn, user_id)
+        print(
+            f"demo account {settings.demo_login} recreated:"
+            f" {payments} payments, {incomes} incomes, {expenses} expenses"
+        )
         return
 
     with db.connect() as conn:
@@ -61,6 +140,21 @@ def main() -> None:
             )
             print(f"invite code: {code}")
 
+        elif args.command == "create-admin":
+            if conn.execute("SELECT 1 FROM users WHERE login = ?", (args.login,)).fetchone():
+                sys.exit(f"login already taken: {args.login}")
+            if args.email and conn.execute(
+                "SELECT 1 FROM users WHERE email = ?", (args.email,)
+            ).fetchone():
+                sys.exit(f"email already in use: {args.email}")
+            password = args.password or getpass.getpass("Password: ")
+            conn.execute(
+                "INSERT INTO users (login, password_hash, role, language, timezone, theme,"
+                " date_format, email) VALUES (?, ?, 'admin', 'ru', ?, 'light', 'dmy', ?)",
+                (args.login, hash_password(password), settings.timezone, args.email),
+            )
+            print(f"admin created: {args.login}")
+
         elif args.command == "reset-password":
             user = conn.execute("SELECT id FROM users WHERE login = ?", (args.login,)).fetchone()
             if user is None:
@@ -82,30 +176,11 @@ def main() -> None:
             ).fetchone()["c"]
             if existing:
                 sys.exit(f"user {args.login} already has {existing} fixed payments")
-            demo = [
-                (3, 34000),
-                (5, 15600),
-                (12, 9100),
-                (12, 46000),
-                (13, 13500),
-                (13, 75000),
-                (14, 5100),
-                (14, 10000),
-                (15, 18500),
-                (15, 2500),
-                (15, 72900),
-                (17, 43200),
-                (31, 83400),
-            ]
-            conn.executemany(
-                "INSERT INTO fixed_payments (user_id, day, amount, name) VALUES (?, ?, ?, ?)",
-                [
-                    (user["id"], day, amount, f"demo {i + 1}")
-                    for i, (day, amount) in enumerate(demo)
-                ],
+            payments, incomes, expenses = seed_demo_data(conn, user["id"])
+            print(
+                f"inserted {payments} demo payments,"
+                f" month total: {sum(a for _, a in DEMO_PAYMENTS)}"
             )
-            print(f"inserted {len(demo)} demo payments, month total: {sum(a for _, a in demo)}")
-            incomes, expenses = _seed_demo_history(conn, user["id"])
             print(f"inserted {incomes} demo income and {expenses} demo expense transactions")
 
 

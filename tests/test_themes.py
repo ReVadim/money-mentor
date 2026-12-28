@@ -199,6 +199,13 @@ def test_dark_theme_migrated_to_light(make_client, tmp_env):
             default_lang="ru",
             cookie_secure=False,
             scheduler_enabled=False,
+            smtp_host="smtp.test",
+            smtp_port=465,
+            smtp_user="test@example.com",
+            smtp_password="secret",
+            smtp_from="from@example.com",
+            demo_login="demo",
+            demo_password="demo1234",
         )
     )
     with client.app.state.db.connect() as conn:

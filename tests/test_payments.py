@@ -6,6 +6,13 @@ from app.manage import main as manage_main
 from app.schedule import effective_date, next_payment
 
 
+def login_as(client, username, password):
+    resp = client.post(
+        "/login", data={"username": username, "password": password}, follow_redirects=False
+    )
+    assert resp.status_code == 303
+
+
 def test_effective_day_clamp():
     assert effective_date(2026, 2, 31) == date(2026, 2, 28)
     assert effective_date(2026, 2, 30) == date(2026, 2, 28)
@@ -64,11 +71,10 @@ def test_validation(auth_client):
     assert "от 1 до 31" in page
 
 
-def test_isolation_between_users(make_client):
+def test_isolation_between_users(make_client, create_admin):
     admin = make_client()
-    admin.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
+    create_admin()
+    login_as(admin, "owner", "secret1")
     admin.post(
         "/payments", data={"day": "10", "amount": "70000", "name": "secret"}, follow_redirects=False
     )

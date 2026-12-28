@@ -6,6 +6,19 @@ question every day:
 
 > *Can my balance survive the next scheduled payment — and the payments after that?*
 
+## Live demo
+
+A public demo instance runs at **http://87.120.84.112/** — press **“Try the
+demo”** on the login screen to explore a seeded account (fixed payments, auto
+income, 3 months of history). Demo data is wiped and re-seeded hourly by cron:
+
+```cron
+0 * * * * cd /opt/money-mentor && docker compose exec -T app python -m app.manage reset-demo
+```
+
+Destructive actions (password change, data erase, account deletion) are
+disabled for the demo account.
+
 ## How it works
 
 - **Fixed monthly obligations.** You register recurring payments (loans,
@@ -33,7 +46,7 @@ question every day:
 
 | Area | Details |
 |---|---|
-| Multi-user | Login + password, first registered user becomes admin, further sign-ups via invite codes |
+| Multi-user | Login + password; open registration with email confirmation (6-digit code, 15 min TTL, rate-limited) or admin invite codes; admin accounts are created via CLI |
 | Sessions | Persistent until explicit logout (survive server/browser restarts) |
 | i18n | Russian and English UI |
 | PWA | Mobile-first (720×1576), installable on a phone home screen |
@@ -62,15 +75,26 @@ cp .env.example .env        # then edit settings if needed
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8001 — the first registered user becomes the admin.
+Open http://127.0.0.1:8001 — registration is open: enter login, email and
+password, then confirm the 6-digit code sent by email (configure `SMTP_*` in
+`.env`; a Gmail account with an
+[app password](https://myaccount.google.com/apppasswords) works out of the
+box). Alternatively skip the email by using an invite code. Create the
+administrator account from the CLI:
+
+```bash
+python -m app.manage create-admin <login> --password <secret> [--email you@example.com]
+```
 
 ## Management CLI
 
 ```bash
 python -m app.manage init-db        # create database, apply migrations
 python -m app.manage list-users
-python -m app.manage create-invite  # invite code for a new user (admin required)
+python -m app.manage create-admin <login> [--password ...] [--email ...]
+python -m app.manage create-invite  # optional invite code (admin required)
 python -m app.manage reset-password <login>   # revoke sessions too
+python -m app.manage reset-demo     # wipe and re-seed the demo account
 ```
 
 ## Production deployment (VPS)
@@ -92,9 +116,17 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Open `http://<vps-ip>/` — the first registered user becomes the admin.
-More users join via invite codes (admin panel, or
-`docker compose exec app python -m app.manage create-invite`).
+Open `http://<vps-ip>/` — registration is open (email confirmation via the
+`SMTP_*` settings in `.env`), invite codes remain available in the admin
+panel. Create your own administrator before going public:
+
+```bash
+docker compose exec app python -m app.manage create-admin <login> --password <secret>
+```
+
+A demo account (login screen button, `APP_DEMO_LOGIN`/`APP_DEMO_PASSWORD` in
+`.env`) can be reset any time with
+`docker compose exec app python -m app.manage reset-demo`.
 
 ### 2. Add HTTPS once you have a domain
 

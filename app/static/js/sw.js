@@ -1,10 +1,10 @@
 "use strict";
 
-const CACHE = "mm-cache-v13";
+const CACHE = "mm-cache-v14";
 const ASSETS = [
     "/offline",
-    "/static/css/app.css?v=13",
-    "/static/js/app.js?v=13",
+    "/static/css/app.css?v=14",
+    "/static/js/app.js?v=14",
     "/static/manifest.webmanifest",
     "/static/icons/icon-192.png",
     "/static/icons/icon-512.png",

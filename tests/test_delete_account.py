@@ -1,6 +1,6 @@
-def _register(client, username):
+def _login(client, username="owner", password="secret1"):
     resp = client.post(
-        "/register", data={"username": username, "password": "secret1"}, follow_redirects=False
+        "/login", data={"username": username, "password": password}, follow_redirects=False
     )
     assert resp.status_code == 303
 
@@ -36,9 +36,10 @@ def test_delete_wrong_word_rejected(auth_client):
     assert user is not None
 
 
-def test_delete_account_removes_everything(make_client):
+def test_delete_account_removes_everything(make_client, register_email):
     client = make_client()
-    _register(client, "owner")
+    _, confirmed, _ = register_email(client, "owner")
+    assert confirmed is not None and confirmed.status_code == 303
     client.post("/payments", data={"day": "10", "amount": "5000", "name": "demo"})
     client.post("/add", data={"amount": "10000"})
     resp = client.post(
@@ -56,9 +57,9 @@ def test_delete_account_removes_everything(make_client):
     assert "Неверный логин или пароль" in login_again.text
 
 
-def test_delete_english_word(make_client):
+def test_delete_english_word(make_client, register_email):
     client = make_client()
-    _register(client, "owner")
+    register_email(client, "owner")
     client.post(
         "/settings/profile",
         data={
@@ -78,9 +79,9 @@ def test_delete_english_word(make_client):
         assert conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"] == 0
 
 
-def test_used_invite_survives_deletion(make_client):
+def test_used_invite_survives_deletion(make_client, register_email):
     client = make_client()
-    _register(client, "owner")
+    register_email(client, "owner")
     second = make_client()
     with client.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('INV22222', 1)")
@@ -99,9 +100,10 @@ def test_used_invite_survives_deletion(make_client):
     assert users == 1
 
 
-def test_created_invite_removed_with_admin(make_client):
+def test_created_invite_removed_with_admin(make_client, create_admin):
     client = make_client()
-    _register(client, "owner")
+    create_admin()
+    _login(client)
     with client.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('FRESH999', 1)")
     client.post("/settings/delete-account", data={"confirm": "удалить"})
@@ -110,19 +112,9 @@ def test_created_invite_removed_with_admin(make_client):
     assert row is None
 
 
-def test_next_registration_becomes_admin(make_client):
+def test_auto_income_deleted_with_user(make_client, register_email):
     client = make_client()
-    _register(client, "owner")
-    client.post("/settings/delete-account", data={"confirm": "удалить"})
-    _register(client, "second")
-    with client.app.state.db.connect() as conn:
-        role = conn.execute("SELECT role FROM users WHERE login = 'second'").fetchone()
-    assert role["role"] == "admin"
-
-
-def test_auto_income_deleted_with_user(make_client):
-    client = make_client()
-    _register(client, "owner")
+    register_email(client, "owner")
     client.post(
         "/auto-income",
         data={

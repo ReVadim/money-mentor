@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 APP_VERSION = "0.1.0"
-STATIC_VERSION = "13"
+STATIC_VERSION = "14"
 
 TZ_CHOICES = (
     "UTC",
@@ -41,6 +41,13 @@ class Settings:
     default_lang: str
     cookie_secure: bool
     scheduler_enabled: bool
+    smtp_host: str
+    smtp_port: int
+    smtp_user: str
+    smtp_password: str
+    smtp_from: str
+    demo_login: str
+    demo_password: str
 
     @classmethod
     def load(cls) -> "Settings":
@@ -55,4 +62,15 @@ class Settings:
             default_lang=os.getenv("APP_LANG_DEFAULT", "ru"),
             cookie_secure=os.getenv("APP_COOKIE_SECURE", "0") in ("1", "true", "yes"),
             scheduler_enabled=os.getenv("APP_SCHEDULER", "1") in ("1", "true", "yes"),
+            smtp_host=os.getenv("SMTP_HOST", "smtp.gmail.com"),
+            smtp_port=_int_env("SMTP_PORT", 465),
+            smtp_user=os.getenv("SMTP_USER", ""),
+            smtp_password=os.getenv("SMTP_PASSWORD", ""),
+            smtp_from=os.getenv("SMTP_FROM", ""),
+            demo_login=os.getenv("APP_DEMO_LOGIN", "demo"),
+            demo_password=os.getenv("APP_DEMO_PASSWORD", "demo1234"),
         )
+
+    @property
+    def email_enabled(self) -> bool:
+        return bool(self.smtp_user and self.smtp_password)

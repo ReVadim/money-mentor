@@ -77,15 +77,12 @@ def test_catch_up_window(auth_client):
         assert all(r["occurred_on"].endswith("-15") for r in rows)
 
 
-def test_process_pending_multi_user(make_client):
+def test_process_pending_multi_user(make_client, create_admin):
     admin = make_client()
-    admin.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
+    create_admin()
     with admin.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('KEY1', 1)")
         add_fixed(conn, 1, 10, 9000)
-    admin.post("/logout", follow_redirects=False)
     guest = make_client()
     guest.post(
         "/register",

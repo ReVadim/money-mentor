@@ -40,9 +40,9 @@ def test_income_unknown_source_rejected(auth_client):
     assert resp.headers["location"] == "/add?err=source&amount=15000"
 
 
-def test_income_foreign_source_rejected(make_client):
+def test_income_foreign_source_rejected(make_client, register_email):
     first = make_client()
-    first.post("/register", data={"username": "alice", "password": "secret1"})
+    register_email(first, "alice")
     sid = _create_source(first)
     with first.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('INV12345', 1)")

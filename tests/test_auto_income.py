@@ -119,9 +119,9 @@ def test_name_snapshot_not_rewritten(auth_client):
     assert all(r["note"] == "Аренда" for r in rows)
 
 
-def test_isolation(make_client):
+def test_isolation(make_client, register_email):
     first = make_client()
-    first.post("/register", data={"username": "alice", "password": "secret1"})
+    register_email(first, "alice")
     second = make_client()
     with first.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('INV99999', 1)")
@@ -215,9 +215,9 @@ def test_crud_validation(auth_client):
     assert "хотя бы один день" in resp
 
 
-def test_foreign_income_edit_forbidden(make_client):
+def test_foreign_income_edit_forbidden(make_client, register_email):
     first = make_client()
-    first.post("/register", data={"username": "alice", "password": "secret1"})
+    register_email(first, "alice")
     second = make_client()
     with first.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('INV88888', 1)")

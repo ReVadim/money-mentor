@@ -101,15 +101,12 @@ def test_default_date_format_is_dmy(auth_client):
     assert saved == "dmy"
 
 
-def test_date_format_long_migrated_to_dmy(make_client, tmp_env):
+def test_date_format_long_migrated_to_dmy(make_client, create_admin, tmp_env):
     from app.config import Settings
     from app.main import create_app
 
     client = make_client()
-    resp = client.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
-    assert resp.status_code == 303
+    create_admin()
     with client.app.state.db.connect() as conn:
         conn.execute("UPDATE users SET date_format = 'long' WHERE id = 1")
         conn.execute("DELETE FROM schema_version WHERE version = 11")
@@ -124,6 +121,13 @@ def test_date_format_long_migrated_to_dmy(make_client, tmp_env):
             default_lang="ru",
             cookie_secure=False,
             scheduler_enabled=False,
+            smtp_host="smtp.test",
+            smtp_port=465,
+            smtp_user="test@example.com",
+            smtp_password="secret",
+            smtp_from="from@example.com",
+            demo_login="demo",
+            demo_password="demo1234",
         )
     )
     with client.app.state.db.connect() as conn:
@@ -208,11 +212,10 @@ def test_change_password_flow(auth_client):
     assert client.get("/").status_code == 200
 
 
-def test_admin_denied_for_regular_user(make_client):
+def test_admin_denied_for_regular_user(make_client, create_admin):
     admin = make_client()
-    admin.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
+    create_admin()
+    login_as(admin, "owner", "secret1")
     with admin.app.state.db.connect() as conn:
         conn.execute("INSERT INTO invite_codes (code, created_by) VALUES ('KEY1', 1)")
     admin.post("/logout", follow_redirects=False)
@@ -227,11 +230,10 @@ def test_admin_denied_for_regular_user(make_client):
     assert resp.headers["location"] == "/"
 
 
-def test_admin_manage_invites_and_users(make_client):
+def test_admin_manage_invites_and_users(make_client, create_admin):
     admin = make_client()
-    admin.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
+    create_admin()
+    login_as(admin, "owner", "secret1")
 
     resp = admin.post("/admin/invites/create", follow_redirects=False)
     assert resp.headers["location"].startswith("/admin?created=")
@@ -284,10 +286,9 @@ def test_admin_manage_invites_and_users(make_client):
     assert resp.status_code == 303
 
 
-def test_short_password_admin_reset(make_client):
+def test_short_password_admin_reset(make_client, create_admin):
     admin = make_client()
-    admin.post(
-        "/register", data={"username": "owner", "password": "secret1"}, follow_redirects=False
-    )
+    create_admin()
+    login_as(admin, "owner", "secret1")
     resp = admin.post("/admin/users/1/reset", data={"password": "123"}, follow_redirects=False)
     assert resp.headers["location"] == "/admin?err=pw_short"
